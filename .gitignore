@@ -1,0 +1,72 @@
+# ==============================================================================
+# GITIGNORE CHO DỰ ÁN VH-RAG (ĐỒ ÁN TỐT NGHIỆP)
+# ==============================================================================
+
+# File theo dõi tiến độ nội bộ (Ignore theo yêu cầu người dùng)
+ROADMAP.md
+roadmap.md
+
+# Môi trường và Bảo mật (Secrets / API Keys)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node.js / Frontend
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.next/
+out/
+.nuxt/
+dist/
+
+# Cơ sở dữ liệu cục bộ & Vector Storage
+qdrant_data/
+*.sqlite
+*.sqlite3
+*.db
+
+# Logs & Dữ liệu tạm
+logs/
+*.log
+temp/
+tmp/
+
+# IDE & Hệ điều hành
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
