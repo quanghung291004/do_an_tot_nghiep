@@ -1,0 +1,21 @@
+deterministic:
+  retrieval:
+    k_values: [1, 3, 5]
+  generation:
+    rouge_l: true
+    bertscore_f1: true
+    bertscore_model: bert-base-multilingual-cased
+    bertscore_lang: vi
+
+llm_as_judge:
+  framework: ragas
+  metrics:
+    - faithfulness
+    - answer_relevancy
+    - llm_context_precision_with_reference
+    - context_recall
+  batch_size: 4
+  provider_env_priority:
+    - OPENAI_API_KEY
+    - GEMINI_API_KEY
+  fail_without_provider: true

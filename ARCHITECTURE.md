@@ -4,17 +4,36 @@
 
 ## Mục lục
 
-- [1. Tổng quan kiến trúc hệ thống](#1-tổng-quan-kiến-trúc-hệ-thống)
-- [2. Thiết kế chi tiết 5 phân hệ cốt lõi](#2-thiết-kế-chi-tiết-5-phân-hệ-cốt-lõi)
-  - [2.1. Ingestion và phân đoạn phân cấp](#21-ingestion-và-phân-đoạn-phân-cấp-hierarchical-parser)
-  - [2.2. Lưu trữ dữ liệu và cô lập vector](#22-lưu-trữ-dữ-liệu-và-cô-lập-vector)
-  - [2.3. Tìm kiếm lai thích ứng](#23-tìm-kiếm-lai-thích-ứng-adaptive-hybrid-search)
-  - [2.4. Tái xếp hạng và lọc nhiễu động](#24-tái-xếp-hạng-và-lọc-nhiễu-động)
-  - [2.5. Sinh ngôn ngữ và kháng ảo giác](#25-sinh-ngôn-ngữ-và-kháng-ảo-giác)
-- [3. Sơ đồ tuần tự luồng dữ liệu](#3-sơ-đồ-tuần-tự-luồng-dữ-liệu)
-- [4. Thiết kế cơ sở dữ liệu và Data Contracts](#4-thiết-kế-cơ-sở-dữ-liệu-và-data-contracts)
-- [5. Phân hệ đánh giá thực nghiệm](#5-phân-hệ-đánh-giá-thực-nghiệm)
-- [6. Kiến trúc triển khai và cấu trúc mã nguồn](#6-kiến-trúc-triển-khai-và-cấu-trúc-mã-nguồn)
+- [VH-RAG System Architecture](#vh-rag-system-architecture)
+  - [Mục lục](#mục-lục)
+  - [1. Tổng quan kiến trúc hệ thống](#1-tổng-quan-kiến-trúc-hệ-thống)
+    - [1.1. Mục tiêu kiến trúc](#11-mục-tiêu-kiến-trúc)
+    - [1.2. Sơ đồ kiến trúc tổng thể 4 tầng](#12-sơ-đồ-kiến-trúc-tổng-thể-4-tầng)
+    - [1.3. Năm nguyên tắc thiết kế cốt lõi](#13-năm-nguyên-tắc-thiết-kế-cốt-lõi)
+  - [2. Thiết kế chi tiết 5 phân hệ cốt lõi](#2-thiết-kế-chi-tiết-5-phân-hệ-cốt-lõi)
+    - [2.1. Ingestion và phân đoạn phân cấp (Hierarchical Parser)](#21-ingestion-và-phân-đoạn-phân-cấp-hierarchical-parser)
+      - [Chiến lược Small-to-Big (Parent-Child)](#chiến-lược-small-to-big-parent-child)
+    - [2.2. Lưu trữ dữ liệu và cô lập vector](#22-lưu-trữ-dữ-liệu-và-cô-lập-vector)
+    - [2.3. Tìm kiếm lai thích ứng (Adaptive Hybrid Search)](#23-tìm-kiếm-lai-thích-ứng-adaptive-hybrid-search)
+    - [2.4. Tái xếp hạng và lọc nhiễu động (Re-ranking \& Dynamic Thresholding)](#24-tái-xếp-hạng-và-lọc-nhiễu-động-re-ranking--dynamic-thresholding)
+    - [2.5. Sinh ngôn ngữ và kháng ảo giác (Generation \& Citation Engine)](#25-sinh-ngôn-ngữ-và-kháng-ảo-giác-generation--citation-engine)
+  - [3. Sơ đồ tuần tự luồng dữ liệu](#3-sơ-đồ-tuần-tự-luồng-dữ-liệu)
+    - [3.1. Luồng ingestion và lập chỉ mục tài liệu](#31-luồng-ingestion-và-lập-chỉ-mục-tài-liệu)
+    - [3.2. Luồng hỏi đáp thời gian thực](#32-luồng-hỏi-đáp-thời-gian-thực)
+    - [3.3. Luồng kiểm chứng nguồn trên PDF](#33-luồng-kiểm-chứng-nguồn-trên-pdf)
+  - [4. Thiết kế cơ sở dữ liệu và Data Contracts](#4-thiết-kế-cơ-sở-dữ-liệu-và-data-contracts)
+    - [4.1. Vector DB payload schema](#41-vector-db-payload-schema)
+    - [4.2. Cơ sở dữ liệu quan hệ và ERD rút gọn](#42-cơ-sở-dữ-liệu-quan-hệ-và-erd-rút-gọn)
+    - [4.3. API Data Contract: `/api/chat/stream`](#43-api-data-contract-apichatstream)
+    - [4.4. API Data Contract: `/api/documents/upload`](#44-api-data-contract-apidocumentsupload)
+  - [5. Phân hệ đánh giá thực nghiệm](#5-phân-hệ-đánh-giá-thực-nghiệm)
+    - [5.1. Cấu trúc module](#51-cấu-trúc-module)
+    - [5.2. Bộ chỉ số](#52-bộ-chỉ-số)
+    - [5.3. Ma trận Ablation Study](#53-ma-trận-ablation-study)
+  - [6. Kiến trúc triển khai và cấu trúc mã nguồn](#6-kiến-trúc-triển-khai-và-cấu-trúc-mã-nguồn)
+    - [6.1. Container hóa](#61-container-hóa)
+    - [6.2. Cấu trúc cây mã nguồn chuẩn hóa](#62-cấu-trúc-cây-mã-nguồn-chuẩn-hóa)
+    - [6.3. Quy ước vận hành và mở rộng](#63-quy-ước-vận-hành-và-mở-rộng)
 
 ## 1. Tổng quan kiến trúc hệ thống
 
@@ -107,14 +126,29 @@ Mỗi node cấu trúc có `node_id`, `parent_id`, loại node, vị trí trang,
 - **Indexing:** chỉ vectorize child chunk để giảm nhiễu; khi child được chọn, hệ thống nạp parent context và metadata liên quan.
 - **Tái lập:** lưu tokenizer, kích thước chunk, overlap, phiên bản parser và thời gian ingestion.
 
-### 2.2. Lưu trữ dữ liệu và cô lập vector
+### 2.2. Lưu trữ dữ liệu và cô lập vector (Dual-Storage Architecture)
 
-Qdrant sử dụng collection riêng cho từng miền:
+Hệ thống VH-RAG sử dụng **Chiến lược Lưu trữ Kép (Dual-Storage Strategy)** để tối ưu hóa hiệu năng truy hồi và bảo đảm tính toàn vẹn dữ liệu:
 
-| Domain | Qdrant collection | Mục đích |
-|---|---|---|
-| Pháp luật | `kb_phap_luat` | Child vectors và payload nguồn pháp luật |
-| Giáo dục | `kb_giao_duc` | Child vectors và payload nguồn giáo dục |
+1. **Vector Search Engine (Qdrant)**: Chuyên trách lưu trữ Dense vectors (`multilingual-e5-large` / `bge-m3`), Sparse vectors (BM25 token weights) và phụ trách tìm kiếm lai (Hybrid Search) tích hợp RRF ở cấp độ engine.
+2. **Relational / State Database (SQLite / PostgreSQL)**: Quản lý phiên hội thoại (`conversations`, `messages`), metadata cây phân cấp tài liệu (Parent-Child mapping), nhật ký truy vấn và điểm số đánh giá thực nghiệm RAG Triad.
+
+#### Quyết định kiến trúc lựa chọn Vector Database (ADR - Architectural Decision Record)
+
+Sau khi đánh giá đa chiều các giải pháp Vector Database phổ biến, hệ thống quyết định chọn **Qdrant** dựa trên các luận điểm kỹ thuật:
+- **So với ChromaDB**: Qdrant hỗ trợ native Hybrid Search (Dense + Sparse) và Reciprocal Rank Fusion trực tiếp trong core Rust; cơ chế pre-filtering payload xử lý nhanh và an toàn hơn hẳn kiến trúc file-based SQLite của ChromaDB khi có nhiều request đồng thời. Ngoài ra, Qdrant cung cấp sẵn Web Dashboard phục vụ trực quan hóa dữ liệu cho luận văn.
+- **So với Milvus**: Milvus yêu cầu cụm hạ tầng phức tạp (`etcd`, `MinIO`, `Pulsar`), tiêu tốn 4GB - 8GB RAM, không phù hợp cho môi trường máy cá nhân và máy demo bảo vệ. Qdrant chỉ ngốn 100 - 300MB RAM, khởi động trong vài giây.
+- **So với Pinecone**: Pinecone là SaaS Cloud đóng, tiềm ẩn rủi ro mất mạng hoặc trễ mạng khi bảo vệ đồ án trước hội đồng; vi phạm nguyên tắc bảo mật và tự chủ dữ liệu On-premise (NFR-03, NFR-05). Qdrant hoàn toàn open-source và tự lưu trữ (self-hosted).
+- **So với pgvector**: pgvector cồng kềnh khi thiết lập hybrid fusion với full-text search, tốc độ index HNSW và throughput kém hơn Rust engine chuyên biệt của Qdrant.
+
+#### Cấu hình phân lập miền (Vector Isolation) trong Qdrant
+
+Qdrant sử dụng collection riêng biệt cho từng miền tri thức để ngăn chặn hoàn toàn rò rỉ ngữ cảnh chéo (Cross-domain context contamination):
+
+| Domain    | Qdrant collection | Mục đích                                 |
+| --------- | ----------------- | ---------------------------------------- |
+| Pháp luật | `kb_phap_luat`    | Child vectors và payload nguồn pháp luật |
+| Giáo dục  | `kb_giao_duc`     | Child vectors và payload nguồn giáo dục  |
 
 Chỉ mục BM25 dùng text đã tách từ tiếng Việt bằng `underthesea` hoặc `pyvi`. Sparse index phải lưu cùng `chunk_id`, `document_id` và `domain` để kết quả sparse có thể hợp nhất với dense result.
 
@@ -411,27 +445,27 @@ evaluation/
 
 ### 5.2. Bộ chỉ số
 
-| Tầng | Chỉ số | Mục tiêu |
-|---|---|---|
-| Retrieval | Hit Rate@K | Đo tỷ lệ truy hồi đúng context trong top K |
-| Retrieval | MRR | Đo vị trí trung bình của kết quả đúng đầu tiên |
-| Retrieval | NDCG@K | Đo chất lượng xếp hạng có xét mức độ liên quan |
-| Generation | ROUGE-L | So sánh độ tương đồng chuỗi với đáp án chuẩn |
-| Generation | BERTScore | Đo tương đồng ngữ nghĩa |
-| LLM-as-a-Judge | Faithfulness | Đo mức bám bằng chứng, kháng ảo giác |
-| LLM-as-a-Judge | Answer Relevance | Đo mức trả lời đúng trọng tâm |
-| LLM-as-a-Judge | Context Precision | Đo tỷ lệ context được chọn có ích |
-| LLM-as-a-Judge | Context Recall | Đo mức bao phủ context cần thiết |
+| Tầng           | Chỉ số            | Mục tiêu                                       |
+| -------------- | ----------------- | ---------------------------------------------- |
+| Retrieval      | Hit Rate@K        | Đo tỷ lệ truy hồi đúng context trong top K     |
+| Retrieval      | MRR               | Đo vị trí trung bình của kết quả đúng đầu tiên |
+| Retrieval      | NDCG@K            | Đo chất lượng xếp hạng có xét mức độ liên quan |
+| Generation     | ROUGE-L           | So sánh độ tương đồng chuỗi với đáp án chuẩn   |
+| Generation     | BERTScore         | Đo tương đồng ngữ nghĩa                        |
+| LLM-as-a-Judge | Faithfulness      | Đo mức bám bằng chứng, kháng ảo giác           |
+| LLM-as-a-Judge | Answer Relevance  | Đo mức trả lời đúng trọng tâm                  |
+| LLM-as-a-Judge | Context Precision | Đo tỷ lệ context được chọn có ích              |
+| LLM-as-a-Judge | Context Recall    | Đo mức bao phủ context cần thiết               |
 
 Ragas hoặc DeepEval được chạy với cùng benchmark, phiên bản dữ liệu và cấu hình model được ghi trong `evaluation_logs`.
 
 ### 5.3. Ma trận Ablation Study
 
-| Cấu hình | Chunking | Sparse | Dense | Re-ranking | Grounding | Mục đích |
-|---|---|---|---|---|---|---|
-| Naive RAG | Recursive flat | Không | Có | Không | Cơ bản | Baseline |
-| Hybrid RAG | Recursive flat | BM25 | Có | Không | Cơ bản | Đo tác động Hybrid Search |
-| VH-RAG | Hierarchical parent-child | BM25 | Có | Có | Nghiêm ngặt | Đánh giá kiến trúc đề xuất |
+| Cấu hình   | Chunking                  | Sparse | Dense | Re-ranking | Grounding   | Mục đích                   |
+| ---------- | ------------------------- | ------ | ----- | ---------- | ----------- | -------------------------- |
+| Naive RAG  | Recursive flat            | Không  | Có    | Không      | Cơ bản      | Baseline                   |
+| Hybrid RAG | Recursive flat            | BM25   | Có    | Không      | Cơ bản      | Đo tác động Hybrid Search  |
+| VH-RAG     | Hierarchical parent-child | BM25   | Có    | Có         | Nghiêm ngặt | Đánh giá kiến trúc đề xuất |
 
 Mỗi cấu hình chạy trên cùng tập câu hỏi thuộc Pháp luật và Giáo dục. Báo cáo cần tách kết quả theo domain, loại intent và độ dài câu hỏi để tránh che khuất khác biệt giữa các nhóm dữ liệu.
 

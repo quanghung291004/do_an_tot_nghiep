@@ -1,0 +1,33 @@
+# Web API & data validation
+fastapi>=0.110.0
+uvicorn[standard]>=0.28.0
+pydantic>=2.6.0
+python-dotenv>=1.0.1
+pyyaml>=6.0.1
+
+# Vector database client
+qdrant-client>=1.8.0,<1.13.0
+
+# Document parsing
+pypdf>=4.1.0
+pdfplumber>=0.10.4
+pymupdf>=1.23.26
+python-docx>=1.1.0
+
+# Vietnamese NLP and sparse retrieval
+underthesea>=6.8.0
+rank-bm25>=0.2.2
+
+# RAG and embeddings
+langchain>=0.1.13
+langchain-community>=0.0.29
+sentence-transformers>=2.5.1
+
+# Evaluation
+rouge-score>=0.1.2
+bert-score>=0.3.13
+ragas>=0.2.0
+google-genai>=1.0.0
+langchain-google-genai>=2.0.0
+pandas>=2.0.0
+matplotlib>=3.8.0
