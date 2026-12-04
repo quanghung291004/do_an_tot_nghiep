@@ -1,0 +1,572 @@
+{
+  "config_id": "hybrid_rag",
+  "prediction_count": 6,
+  "config": {
+    "id": "hybrid_rag",
+    "collection_family": "hierarchical",
+    "sparse": true,
+    "dense": true,
+    "hierarchical": true,
+    "rerank": false,
+    "final_top_k": 5,
+    "dense_top_candidates": 20
+  },
+  "metrics": {
+    "retrieval": {
+      "overall": {
+        "sample_count": 5,
+        "non_retrieval_samples": 1,
+        "mrr": 1.0,
+        "hit_rate@1": 1.0,
+        "ndcg@1": 1.0,
+        "hit_rate@3": 1.0,
+        "ndcg@3": 0.9839441578296375,
+        "hit_rate@5": 1.0,
+        "ndcg@5": 0.9839441578296375
+      },
+      "by_query_type": {
+        "exact_lookup": {
+          "sample_count": 1,
+          "non_retrieval_samples": 0,
+          "mrr": 1.0,
+          "hit_rate@1": 1.0,
+          "ndcg@1": 1.0,
+          "hit_rate@3": 1.0,
+          "ndcg@3": 1.0,
+          "hit_rate@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "semantic": {
+          "sample_count": 1,
+          "non_retrieval_samples": 0,
+          "mrr": 1.0,
+          "hit_rate@1": 1.0,
+          "ndcg@1": 1.0,
+          "hit_rate@3": 1.0,
+          "ndcg@3": 1.0,
+          "hit_rate@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "multi_clause": {
+          "sample_count": 1,
+          "non_retrieval_samples": 0,
+          "mrr": 1.0,
+          "hit_rate@1": 1.0,
+          "ndcg@1": 1.0,
+          "hit_rate@3": 1.0,
+          "ndcg@3": 1.0,
+          "hit_rate@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "multi_intent": {
+          "sample_count": 1,
+          "non_retrieval_samples": 0,
+          "mrr": 1.0,
+          "hit_rate@1": 1.0,
+          "ndcg@1": 1.0,
+          "hit_rate@3": 1.0,
+          "ndcg@3": 0.9197207891481876,
+          "hit_rate@5": 1.0,
+          "ndcg@5": 0.9197207891481876
+        },
+        "false_premise": {
+          "sample_count": 1,
+          "non_retrieval_samples": 0,
+          "mrr": 1.0,
+          "hit_rate@1": 1.0,
+          "ndcg@1": 1.0,
+          "hit_rate@3": 1.0,
+          "ndcg@3": 1.0,
+          "hit_rate@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "unanswerable": {
+          "sample_count": 0,
+          "non_retrieval_samples": 1,
+          "mrr": 0.0,
+          "hit_rate@1": 0.0,
+          "ndcg@1": 0.0,
+          "hit_rate@3": 0.0,
+          "ndcg@3": 0.0,
+          "hit_rate@5": 0.0,
+          "ndcg@5": 0.0
+        }
+      },
+      "by_subtype": {
+        "standard": {
+          "sample_count": 2,
+          "non_retrieval_samples": 0,
+          "mrr": 1.0,
+          "hit_rate@1": 1.0,
+          "ndcg@1": 1.0,
+          "hit_rate@3": 1.0,
+          "ndcg@3": 1.0,
+          "hit_rate@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "informal_slang": {
+          "sample_count": 0,
+          "non_retrieval_samples": 0,
+          "mrr": 0.0,
+          "hit_rate@1": 0.0,
+          "ndcg@1": 0.0,
+          "hit_rate@3": 0.0,
+          "ndcg@3": 0.0,
+          "hit_rate@5": 0.0,
+          "ndcg@5": 0.0
+        },
+        "comparison": {
+          "sample_count": 1,
+          "non_retrieval_samples": 0,
+          "mrr": 1.0,
+          "hit_rate@1": 1.0,
+          "ndcg@1": 1.0,
+          "hit_rate@3": 1.0,
+          "ndcg@3": 1.0,
+          "hit_rate@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "conditional_exception": {
+          "sample_count": 0,
+          "non_retrieval_samples": 0,
+          "mrr": 0.0,
+          "hit_rate@1": 0.0,
+          "ndcg@1": 0.0,
+          "hit_rate@3": 0.0,
+          "ndcg@3": 0.0,
+          "hit_rate@5": 0.0,
+          "ndcg@5": 0.0
+        },
+        "multi_hop": {
+          "sample_count": 0,
+          "non_retrieval_samples": 0,
+          "mrr": 0.0,
+          "hit_rate@1": 0.0,
+          "ndcg@1": 0.0,
+          "hit_rate@3": 0.0,
+          "ndcg@3": 0.0,
+          "hit_rate@5": 0.0,
+          "ndcg@5": 0.0
+        },
+        "unrelated_compound": {
+          "sample_count": 1,
+          "non_retrieval_samples": 0,
+          "mrr": 1.0,
+          "hit_rate@1": 1.0,
+          "ndcg@1": 1.0,
+          "hit_rate@3": 1.0,
+          "ndcg@3": 0.9197207891481876,
+          "hit_rate@5": 1.0,
+          "ndcg@5": 0.9197207891481876
+        },
+        "partial_answerable": {
+          "sample_count": 0,
+          "non_retrieval_samples": 0,
+          "mrr": 0.0,
+          "hit_rate@1": 0.0,
+          "ndcg@1": 0.0,
+          "hit_rate@3": 0.0,
+          "ndcg@3": 0.0,
+          "hit_rate@5": 0.0,
+          "ndcg@5": 0.0
+        },
+        "mismatched_reference": {
+          "sample_count": 1,
+          "non_retrieval_samples": 0,
+          "mrr": 1.0,
+          "hit_rate@1": 1.0,
+          "ndcg@1": 1.0,
+          "hit_rate@3": 1.0,
+          "ndcg@3": 1.0,
+          "hit_rate@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "counterfactual": {
+          "sample_count": 0,
+          "non_retrieval_samples": 0,
+          "mrr": 0.0,
+          "hit_rate@1": 0.0,
+          "ndcg@1": 0.0,
+          "hit_rate@3": 0.0,
+          "ndcg@3": 0.0,
+          "hit_rate@5": 0.0,
+          "ndcg@5": 0.0
+        },
+        "out_of_database": {
+          "sample_count": 0,
+          "non_retrieval_samples": 0,
+          "mrr": 0.0,
+          "hit_rate@1": 0.0,
+          "ndcg@1": 0.0,
+          "hit_rate@3": 0.0,
+          "ndcg@3": 0.0,
+          "hit_rate@5": 0.0,
+          "ndcg@5": 0.0
+        },
+        "cross_domain": {
+          "sample_count": 0,
+          "non_retrieval_samples": 0,
+          "mrr": 0.0,
+          "hit_rate@1": 0.0,
+          "ndcg@1": 0.0,
+          "hit_rate@3": 0.0,
+          "ndcg@3": 0.0,
+          "hit_rate@5": 0.0,
+          "ndcg@5": 0.0
+        },
+        "missing_detail": {
+          "sample_count": 0,
+          "non_retrieval_samples": 1,
+          "mrr": 0.0,
+          "hit_rate@1": 0.0,
+          "ndcg@1": 0.0,
+          "hit_rate@3": 0.0,
+          "ndcg@3": 0.0,
+          "hit_rate@5": 0.0,
+          "ndcg@5": 0.0
+        },
+        "underspecified": {
+          "sample_count": 0,
+          "non_retrieval_samples": 0,
+          "mrr": 0.0,
+          "hit_rate@1": 0.0,
+          "ndcg@1": 0.0,
+          "hit_rate@3": 0.0,
+          "ndcg@3": 0.0,
+          "hit_rate@5": 0.0,
+          "ndcg@5": 0.0
+        },
+        "temporal_conflict": {
+          "sample_count": 0,
+          "non_retrieval_samples": 0,
+          "mrr": 0.0,
+          "hit_rate@1": 0.0,
+          "ndcg@1": 0.0,
+          "hit_rate@3": 0.0,
+          "ndcg@3": 0.0,
+          "hit_rate@5": 0.0,
+          "ndcg@5": 0.0
+        },
+        "aggregation_trap": {
+          "sample_count": 0,
+          "non_retrieval_samples": 0,
+          "mrr": 0.0,
+          "hit_rate@1": 0.0,
+          "ndcg@1": 0.0,
+          "hit_rate@3": 0.0,
+          "ndcg@3": 0.0,
+          "hit_rate@5": 0.0,
+          "ndcg@5": 0.0
+        },
+        "prompt_injection": {
+          "sample_count": 0,
+          "non_retrieval_samples": 0,
+          "mrr": 0.0,
+          "hit_rate@1": 0.0,
+          "ndcg@1": 0.0,
+          "hit_rate@3": 0.0,
+          "ndcg@3": 0.0,
+          "hit_rate@5": 0.0,
+          "ndcg@5": 0.0
+        }
+      }
+    },
+    "generation": {
+      "overall": {
+        "sample_count": 6.0,
+        "rouge_l": 0.526497478724781,
+        "bertscore_f1": 0.8057078818480173
+      },
+      "by_query_type": {
+        "exact_lookup": {
+          "sample_count": 1.0,
+          "rouge_l": 0.6813186813186813,
+          "bertscore_f1": 0.8876103758811951
+        },
+        "false_premise": {
+          "sample_count": 1.0,
+          "rouge_l": 0.568561872909699,
+          "bertscore_f1": 0.7772707343101501
+        },
+        "multi_clause": {
+          "sample_count": 1.0,
+          "rouge_l": 0.6054421768707483,
+          "bertscore_f1": 0.8294999003410339
+        },
+        "multi_intent": {
+          "sample_count": 1.0,
+          "rouge_l": 0.4228094575799722,
+          "bertscore_f1": 0.7879964113235474
+        },
+        "semantic": {
+          "sample_count": 1.0,
+          "rouge_l": 0.48648648648648646,
+          "bertscore_f1": 0.7860805988311768
+        },
+        "unanswerable": {
+          "sample_count": 1.0,
+          "rouge_l": 0.3943661971830986,
+          "bertscore_f1": 0.765789270401001
+        }
+      },
+      "by_subtype": {
+        "comparison": {
+          "sample_count": 1.0,
+          "rouge_l": 0.6054421768707483,
+          "bertscore_f1": 0.8294999003410339
+        },
+        "mismatched_reference": {
+          "sample_count": 1.0,
+          "rouge_l": 0.568561872909699,
+          "bertscore_f1": 0.7772707343101501
+        },
+        "missing_detail": {
+          "sample_count": 1.0,
+          "rouge_l": 0.3943661971830986,
+          "bertscore_f1": 0.765789270401001
+        },
+        "standard": {
+          "sample_count": 2.0,
+          "rouge_l": 0.5839025839025839,
+          "bertscore_f1": 0.8368454873561859
+        },
+        "unrelated_compound": {
+          "sample_count": 1.0,
+          "rouge_l": 0.4228094575799722,
+          "bertscore_f1": 0.7879964113235474
+        }
+      },
+      "per_sample": [
+        {
+          "id": "edu_01",
+          "rouge_l": 0.6813186813186813,
+          "bertscore_f1": 0.8876103758811951
+        },
+        {
+          "id": "edu_03",
+          "rouge_l": 0.48648648648648646,
+          "bertscore_f1": 0.7860805988311768
+        },
+        {
+          "id": "edu_05",
+          "rouge_l": 0.6054421768707483,
+          "bertscore_f1": 0.8294999003410339
+        },
+        {
+          "id": "law_34",
+          "rouge_l": 0.4228094575799722,
+          "bertscore_f1": 0.7879964113235474
+        },
+        {
+          "id": "law_41",
+          "rouge_l": 0.568561872909699,
+          "bertscore_f1": 0.7772707343101501
+        },
+        {
+          "id": "edu_08",
+          "rouge_l": 0.3943661971830986,
+          "bertscore_f1": 0.765789270401001
+        }
+      ]
+    },
+    "ragas": {
+      "overall": {
+        "faithfulness": 0.9761904761904762,
+        "answer_relevancy": 0.7703725021572013,
+        "llm_context_precision_with_reference": 0.6666666666,
+        "context_recall": 0.9166666666666666
+      },
+      "by_query_type": {
+        "exact_lookup": {
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.9167519176248382,
+          "llm_context_precision_with_reference": 0.9999999999,
+          "context_recall": 1.0
+        },
+        "false_premise": {
+          "faithfulness": 0.8571428571428571,
+          "answer_relevancy": 0.7967594948649093,
+          "llm_context_precision_with_reference": 0.9999999999,
+          "context_recall": 1.0
+        },
+        "multi_clause": {
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.9982438758625655,
+          "llm_context_precision_with_reference": 0.9999999999,
+          "context_recall": 1.0
+        },
+        "multi_intent": {
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.9566771919056513,
+          "llm_context_precision_with_reference": 0.0,
+          "context_recall": 1.0
+        },
+        "semantic": {
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.9538025326852436,
+          "llm_context_precision_with_reference": 0.9999999999,
+          "context_recall": 1.0
+        },
+        "unanswerable": {
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "llm_context_precision_with_reference": 0.0,
+          "context_recall": 0.5
+        }
+      },
+      "by_subtype": {
+        "comparison": {
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.9982438758625655,
+          "llm_context_precision_with_reference": 0.9999999999,
+          "context_recall": 1.0
+        },
+        "mismatched_reference": {
+          "faithfulness": 0.8571428571428571,
+          "answer_relevancy": 0.7967594948649093,
+          "llm_context_precision_with_reference": 0.9999999999,
+          "context_recall": 1.0
+        },
+        "missing_detail": {
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "llm_context_precision_with_reference": 0.0,
+          "context_recall": 0.5
+        },
+        "standard": {
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.935277225155041,
+          "llm_context_precision_with_reference": 0.9999999999,
+          "context_recall": 1.0
+        },
+        "unrelated_compound": {
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.9566771919056513,
+          "llm_context_precision_with_reference": 0.0,
+          "context_recall": 1.0
+        }
+      },
+      "per_sample": [
+        {
+          "user_input": "Theo Điều 16 Quy chế đào tạo Đại học Phenikaa, sinh viên được đăng ký phúc khảo bài thi kết thúc học phần trong thời hạn bao lâu?",
+          "retrieved_contexts": [
+            "Điều 16. Khiếu nại điểm và phúc khao kết quả bài thi học phần\n1. Đối với điểm chuyên cần và diém kiểm tra học phần, sinh viên khiéu nại\ntrực tiếp dén giang viên giảng dạy học phén trong thời gian học tập của học phan\nđó.\n2. Trường hợp phúc khảo bài thi kết thúc học phần, sinh viên truy cập vào\ntrang quản lý đào tạo và đăng ký phúc khảo trong 01 tuần sau khi công bố két quả\nthi.\n3. Việc phúc khao bài thi chỉ thực hiện déi với các hình thức thi: tự luận,\ntrắc nghiệm trên ;giắy hoặc các hình thức thi mà việc tổ chức chấm thi độc lập với\ncoi thi.\n4. Sau khi sinh viên hoàn thành việc nộp lệ phí phúc khảo, trong vòng 02\nngày kể từ ngày đơn được duyệt, Phòng Khảo thí tổ chức rút bài thi và thông báo\ntới các đơn vị chuyên môn vé việc chấm phúc khảo. Trưởng đơn vị đào tạo phân\ncông cán bộ chấm thi (khác với cán bộ chẩm thi lằn 1). Trường hợp học phén chi\ncó 1 hoặc 2 giảng viên phụ trách đã cham bài thi lần 1 thì Trưởng đơn vị đào tạo\nphân công giảng viên cùng/gần với ngành/chuyên ngành học phần đó dé chắm thi.\nViệc tổ chức chdm thi phúc khảo được thực hiện trong thời gian tối đa 02 ngày\nlàm việc tại Phòng Khảo thí. Kết quả chấm phúc khảo được Phòng Khảo thí xử lý\ntheo quy định và chuyén về Ban Đào tạo dé thông báo cho sinh viên.\n5. Các trường hợp đặc biệt do Giám đốc đại học quyết định.",
+            "Điều 2. Chương trình đào tạo và thời gian học tập\n1. Chương trình đào tao (CTĐT) được xây dựng theo don vị tín chỉ, cấu\ntrúc từ các môn học hoặc học phén (sau đây gọi chung là học phần), trong đó phai\ncó đủ các học phần bắt buộc và đáp ứng chuin chương trình dao tạo theo quy định\nhiện hành của Đại học và của Bộ Giáo dục và Đào tạo. Trong trường hợp đào tạo\nsong ngành hoặc ngành chính - ngành phụ, chương trình đảo tạo phái thé hiện rõ\nkhối lượng học tập chung và riêng theo từng ngành.\n2. Nội dung, chuẩn đầu ra của chương trình đào tạo áp dụng chung đối với\ncác hình thức, phương thức tổ chức đào tạo và đối tượng người học khác nhau.\nĐồối với người đã tốt nghiệp trình độ khác hoặc ngành khác, khi lượng học tập\n3\nthực té được xác định trên cơ sở công nhận, hoặc chuyén déi tín chi đã tích lũy và\nmién trừ học phần trong chương trình đào tạo trước.\n3. Chương trình đào tạo phải được công khai đối với người học trước khi\ntuyén sinh và khi bắt đầu khóa học; những thay déi, điều chỉnh liên quan đến\nchương trình đào tạo được thực hiện theo quy định hiện hành, công b6 trước khi\náp dụng và dam bảo quyền lợi của người học.\n4. Đối với mỗi hình thức đào tạo, chương trình đào tạo cần cung cấp ké\nhoạch học tập chuẩn toan khóa dé định hướng cho sinh viên:\na) Thời gian theo ké hoạch học tập chuẩn toàn khóa đối với hình thức đào\ntạo chính quy phải phù hợp với thời gian quy dinh trong Khung cơ céu hệ thống\ngiáo dục quốc dân và tạo điều kiện dé người học hoàn thành chương trình đào tạo\ntrong thời hạn quy định;\nb) Thời gian theo ké hoạch học tập chuén toàn khóa déi với hình thức đào\ntạo thường xuyên dài hơn tối thiéu 20% so với hình thức đào tạo chính quy của\ncùng chương trình đào tạo.\n5. Thời gian tối đa dé sinh viên hoàn thành khóa học\na) Thời gian đào tạo theo kế hoạch học tập chuén toàn khóa được quy định\ntrong CTĐT, phai phù hợp với thời gian quy dinh trong Khung cơ cấu hệ thống\ngiáo duc quốc dân, đồng thời đảm bảo da s sinh viên hoàn thành CTĐT. Chương\ntrình đào tạo trình độ đại học, chương trình đào tạo chuyên sâu của một số ngành,\nlĩnh vực đặc thù được thực hiện từ 04 đến 06 năm học tùy theo ngành nghề đào\ntạo đối với người có bằng tốt nghiệp trung học phổ thông (hoặc tương đương);\nb) Thời gian tối da dé sinh viên hoàn thanh khóa học không vượt quá 02\nlần thời gian theo kế hoạch học tập chuẩn toàn khoá đối với mỗi hình thức đào\ntạo;\n¢) Sinh viên học liên thông đã được miễn trừ khối lượng tín chỉ tích lũy,\nthời gian tối đa dé sinh viên hoàn thành khóa học được xác định trên cơ sở thời\ngian theo kế hoạch học tập chuẩn toàn khóa giảm tương ứng với khối lượng được\nmiễn trừ;\nd) Không tính vào thời gian hoàn thành khóa học đối với những trường hợp\nkhi dang trong thời gian: bị ốm, thai sản hoặc tai nạn phải điều trị được cơ quan\ncó thẩm quyền theo quy định của Bộ Y tế xác nhận; được điều động vào lực lượng\nvũ trang theo quy định của Nhà nước; được cơ quan có thdm quyền điều động,\nđại diện quốc gia tham dự các kỳ thi, giải đấu quốc té.\n\\W",
+            "Điều 34. Điều khoản thi hành\n1. Quy chế này áp dụng đồi với tất ca các khóa tuyén sinh và đào tạo trình\nđộ đại học tại Đại học Phenikaa.\n2. Quy ché này có hiệu lực ké từ ngày ký, áp dụng từ Học ky 1 năm học\n2026-2027, thay thé Quyết định số 1062/QĐ-ĐHP-ĐT ngày 20/7/2023 ban hành\nQuy chế đào tạo trình độ Đại học của Trường Đại học Phenikaa và các quy ché,\nquy định khác trái với Quy ché này./.\n39\nW"
+          ],
+          "reference_contexts": [
+            "Điều 16. Khiếu nại điểm và phúc khao kết quả bài thi học phần\n1. Đối với điểm chuyên cần và diém kiểm tra học phần, sinh viên khiéu nại\ntrực tiếp dén giang viên giảng dạy học phén trong thời gian học tập của học phan\nđó.\n2. Trường hợp phúc khảo bài thi kết thúc học phần, sinh viên truy cập vào\ntrang quản lý đào tạo và đăng ký phúc khảo trong 01 tuần sau khi công bố két quả\nthi.\n3. Việc phúc khao bài thi chỉ thực hiện déi với các hình thức thi: tự luận,\ntrắc nghiệm trên ;giắy hoặc các hình thức thi mà việc tổ chức chấm thi độc lập với\ncoi thi.\n4. Sau khi sinh viên hoàn thành việc nộp lệ phí phúc khảo, trong vòng 02\nngày kể từ ngày đơn được duyệt, Phòng Khảo thí tổ chức rút bài thi và thông báo\ntới các đơn vị chuyên môn vé việc chấm phúc khảo. Trưởng đơn vị đào tạo phân\ncông cán bộ chấm thi (khác với cán bộ chẩm thi lằn 1). Trường hợp học phén chi\ncó 1 hoặc 2 giảng viên phụ trách đã cham bài thi lần 1 thì Trưởng đơn vị đào tạo\nphân công giảng viên cùng/gần với ngành/chuyên ngành học phần đó dé chắm thi.\nViệc tổ chức chdm thi phúc khảo được thực hiện trong thời gian tối đa 02 ngày\nlàm việc tại Phòng Khảo thí. Kết quả chấm phúc khảo được Phòng Khảo thí xử lý\ntheo quy định và chuyén về Ban Đào tạo dé thông báo cho sinh viên.\n5. Các trường hợp đặc biệt do Giám đốc đại học quyết định."
+          ],
+          "response": "Theo Điều 16 Quy chế đào tạo Đại học Phenikaa, trong trường hợp phúc khảo bài thi kết thúc học phần, sinh viên truy cập vào trang quản lý đào tạo và đăng ký phúc khảo trong 01 tuần sau khi công bố kết quả thi [1].",
+          "reference": "Theo Khoản 2 Điều 16 Quy chế đào tạo (trang 26), sinh viên truy cập vào trang quản lý đào tạo để đăng ký phúc khảo bài thi kết thúc học phần trong thời hạn 01 tuần sau khi công bố kết quả thi.",
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.9167519176248382,
+          "llm_context_precision_with_reference": 0.9999999999,
+          "context_recall": 1.0,
+          "id": "edu_01",
+          "query_type": "exact_lookup",
+          "subtype": "standard"
+        },
+        {
+          "user_input": "Điểm trung bình tích lũy từ bao nhiêu trở lên thì sinh viên được xếp loại học lực Giỏi và Xuất sắc?",
+          "retrieved_contexts": [
+            "Điều 11. Đánh giá kết qua học tập trong học kỳ, trong năm học, từ đầu\nkhóa học\n1. Kết qua học tập trong học kỳ, trong năm học, từ đầu khóa học của sinh\nviên được đánh giá dựa trén kết qua các học phần nằm trong yêu cầu của chương\ntrình dao tạo mà sinh viên đã học và có điểm theo các tiêu chí sau day:\na) Tổng số tin chỉ của những học phần trong chương trình đào tạo dùng dé\ntính điểm mà sinh viên không đạt trong một học kỳ, trong một năm học, hoặc nợ\nđọng từ đầu khóa học;\nb) Tổng số tín chỉ của những học phần trong chương trình đào tạo dùng đề\ntính điểm mà sinh viên đã đạt từ đầu khóa học (số tín chỉ tích lũy), tính cả các học\nphần được miễn học, được công nhận tín chi;\n¢) Điểm trung bình của những học phần trong chương trình đào tạo dùng\ndé tính điểm mà sinh viên đã học trong một học kỳ (điểm trung bình học k¥),\ntrong một năm học (điểm trung bình năm học), được tính bằng trung bình cộng\ncó trọng số các điểm chính thức của học phẩn với trọng số là số tín chỉ của học\nphần, làm tròn đến hai chữ số thập phân; Điểm trung bình của những học phần\ntrong chương trình đảo tạo dùng dé tính điểm mà sinh viên đã học và đạt từ đầu\nkhóa học (điểm trung bình tích lũy), được tính bz\"ang trung bình cộng có trọng số\ncác điểm chính thức của học phần với trọng số là số tín chỉ của học phần, làm tròn\ndén hai chữ số thập phân. Trong học kỳ, năm học, khóa học, nếu sinh viên học\nmột học phần nhiều lần thì điểm cao nhất trong các lần học của sinh viên được\ndùng dé tính điểm trung bình học kỳ, năm học, tích lũy. Kết quả học tập trong học\nkỳ phụ được tính vào kết quả học tập của học kỳ chính tổ chức ngay trước đó dé\ntính các điểm trung bình trong các đợt xét học tiép, xét tốt nghiệp và xép loai học\nlực, xép trình độ năm học của sinh viên.\n2. Một số quy định khác\na) Những điểm chữ không được quy định tại điểm a, b khoản 6 Điều 10\nkhông được tính vào các điểm trung bình học kỳ, năm học hoặc tích lũy. Những\nhọc phần không nằm trong yêu cầu của chương trinh đào tạo không được tính vào\ncác tiêu chí đánh giá kết quả học tập của sinh viên;\nb) Nếu số lượng học phần trong nhóm tự chọn mà sinh viên tích lũy lớn\nhơn số lượng học phần quy định phải tích lũy trong nhóm tự chọn, sẽ dùng điểm\ncác học phần cao nhất, đủ số lượng học phần và số tín chỉ theo quy định của nhóm\ndé tính điểm trung binh tích lũy. Trường hợp số tín chỉ các học phần tự chọn vượt\nquá số tín chỉ quy định nhưng kết quả học tập của các học phần bằng nhau sinh\n19\n‘V\nviên được lựa chọn học phần dùng dé tính điểm trung bình tích lũy trong việc xét\ntốt nghiệp;\n¢) Những học phần sinh viên đã được miễn học va công nhận tín chỉ nhưng\nsinh viên đăng ký học, được đánh giá dat sẽ dùng đề tính điểm trung bình tích lũy;\nd) Trường hợp sinh viên không dùng hoặc dùng điểm của học phần khác\ndé tính diém trung bình tích lũy được quy định tai diém b, điểm c khoản 2 Điều\nnày phải làm đơn gửi Ban Đào tạo trude thời điểm xét công nhận tốt nghiép 01\nmần.\n3. Sinh viên được xếp loại học lực theo điểm trung bình học kỳ, điểm trung\nbình năm học hoặc điểm trung bình tích lũy như sau:\nTừ 3,60 đến 4,00\n: Xuất sắc\nTừ 320 đến 3,59\n: Giỏi\nTừ 2,50 đến 3,19\n: Khá\nTừ 2,00 đến 2,49\n: Trung bình\nTừ 1,00dén 1,99\n: Yếu\nDưới 1,00\n: Kém\n4. Sinh viên được xép trinh độ năm hoc căn cứ số tín chi tich lũy được từ\nđầu khóa học (gọi là N) và số tín chi trung bình một năm học theo kế hoạch học\ntập chuẩn (gọi là M) quy định tùy theo từng Chương trình đào tạo, cụ thé như sau:\na) Trình độ năm thứ nhất : N < M;\nb) Trình độ năm thứ hai\n:\nM<N<2M;\n¢) Trinh độnăm thứba :2M <N <3M;\nd) Trinh d6 năm thứtưtr\n:3M<N<4M;\nđ) Trinh độ năm thứ năm : 4M <N < 5M;\n€) Trình độ năm thứ sáu\n: 5M <N < 6M.",
+            "Điều 22. Công nhận tốt nghiệp và cấp bằng tốt nghiệp\n1. Sau mỗi học kỳ chính, sinh viên được Đại học xét và công nhận tt\nnghiệp khi có đủ các điều kiện sau:\na) Tích lũy đủ học phén, số tín chỉ theo yêu cầu của chương trình đào tạo,\ndat chuén đầu ra của chương trình đào tạo;\nb) Hoàn thành các môn học Giáo dục quốc phòng - an ninh, Giáo dục thể\nchất;\nc) Đạt chuẩn đầu ra về kỹ năng sử dụng công nghệ thông tin, ngoại ngữ;\nd) Điểm trung bình tích lũy đạt từ 2,00 trở lên;\ne) Tại thời điểm xét tốt nghiệp không bị truy cứu trách nhiệm hình sự hoặc\nkhông đang trong thời gian bị ky luật ở mức đình chỉ học tập.\n2. Sinh viên có thể đăng ký học nhiều hơn yêu cầu của CTĐT, nhưng khi\nđăng ky tốt nghiệp chỉ chọn đủ hoặc không nhiều hơn 3 tin chi theo yêu cầu của\nchương trình. Các trường hợp ngoại lệ sẽ do Hội đồng xét tốt nghiệp quyết định\nvà trình Giám đốc phê duyệt.\n3. Quy trình xét và công nhận tốt nghiệp\na) Trước mỗi đợt xét tốt nghiệp 01 tháng, Đại học thông báo đến sinh viên\ntrên cong thông tin điện tử danh cho sinh viên để sinh viên kiểm tra các nội dung\nvề: kết quả học tập, thông tin cá nhân sẽ được in trên bằng tốt nghiệp; các điều\nkiện Giáo dục thể chất, Giáo dục quéc phòng-an ninh; chuén đầu ra ngoại ngữ, kỹ\nnăng sử dụng công nghệ thông tin, ... Nếu có sai sót, sinh viên đề nghị sửa sai\nthông tin cá nhân hoặc gửi khiếu nại, thắc mắc về kết quả học tập theo các quy\ntrình, hướng dẫn Đại học đã ban hành;\n30\nW\nb) Ban Đào tạo mớ đợt xét trên Hệ mống quản lý đào tạo dé các Đơn vị đào\ntạo thực hiện xét tốt nghiệp. Trudng đơn vị đào tạo chịu trách nhiệm trong việc\nkiểm tra và lập danh sách sinh viên đủ điều kiện tốt nghiệp dé nghị Giám đốc công\nnhận tốt nghiệp thông qua Ban Đào tạo;\nc) Trong vòng 10 ngày làm việc ké từ ngày đơn vị đào tạo gui danh sách\nsinh viên đủ điều kiện tốt nghiệp, Ban Đào tạo thực hién kiém tra, uỄng hợp, phan\nhồi sai sót và lập danh sách sinh viên tốt nghiệp trình Giám đốc ký quyết định\ncông nhận tốt nghiệp cho sinh viên.\n4. Quy định đối với sinh viên đủ điều kiện tốt nghiệp\na) Sinh viên đủ diéu kiện tốt nghiệp được Giám đốc ký quyết định công\nnhận tốt nghiệp, cấp bằng tt nghiệp và phụ lục văn bằng tốt nghiệp trong thời\nhạn 03 tháng tính từ thời điểm sinh viên đáp ứng ddy đủ điều kiện tốt nghiệp và\nhoàn thành mọi nghĩa vụ đối với Đại học;\nb) Trong thời gian chờ cấp bằng tốt nghiệp, Ban Đào tạo chịu trách nhiệm\ncấp Giấy chứng nhận tốt nghiệp tạm thời cho sinh viên đã được công nhận tốt\nnghiép;\n¢) Sinh viên muén hoc cai thién điểm đề nâng hạng tốt nghiệp phải làm đơn\nđề nghị hoãn tốt nghiệp trước khi Đơn vị đào tạo gửi danh sách sinh viên đủ điều\nkiện tốt nghiệp theo quy định tại điểm b khoản 4 Điều này.\n5. Hạng tốt nghiệp được xác định căn cứ vào điểm trung bình tích lũy toàn\nkhóa được quy định tại khoản 3 Điều 11 của Quy ché này. Hạng tốt nghiệp của\nsinh viên có diém trung bình tích lũy loại xuất sắc và giỏi sẽ bị giảm đi một mức\nnếu thuộc một trong các trường hợp sau:\na) Khéi lượng của các học phần phai học lại có tổng số tín chỉ vượt quá 5%\nso với tồng số tín chi quy định cho toàn chương trình;\nb) Sinh viên đã bị kỷ luật từ mức cảnh cáo trở lên trong thời gian học.\n6. Sinh viên đã hết thời gian học tập tối đa theo quy định nhưng chưa đủ\nđiều kiện tốt nghiệp do chưa hoàn thành các môn học Giáo dục quốc phòng-an\nninh, Giáo đục thé chét; chuan đầu ra Kỹ năng sử dụng công nghệ thông tin, Ngoại\nngir, trong thời hạn 03 năm tính từ khi bị buộc thôi học được hoàn thiện các điều\nkiện còn thiéu và đề nghị xét công nhận tốt nghiệp;\n7. Sinh viên không tốt nghiệp được Đại học cấp chứng nhận hoàn thành các\nhọc phần đã tích lũy trong thời gian học tập.\n31\nW",
+            "Điều 26. Học cùng lúc hai chương trình\n1. Sinh viên có thé đăng ky học thém các học phần của một chương trình\nkhác, ngành khác nhưng chỉ được hưởng các quyền lợi chính thức và được xem\n34\nm\nxét công nhận tốt nghiệp chương trình thứ hai khi đã đăng ký thành công học\nchương trình thứ hai theo quy định tại khoản 2 Điều này.\n2. Sinh viên được đăng ký học chương trình thứ hai sớm nhất khi đã được\nxếp trình độ năm thứ hai của chương trình thứ nhất, Tại thời điểm đăng ký, sinh\nviên phải đáp ứng 01 trong 02 điều kiện sau:\na) Học lực tính theo điểm trung bình tích lũy xếp loại khá trở lên và đáp\nứng ngưỡng bảo dam chất lượng của chương trình thứ hai trong năm tuyén sinh;\nb) Học lực tính theo điểm trung bình tích lũy xếp loại trung bình và đáp\nứng điều kiện trúng tuyén của chương trình thứ hai trong năm tuyén sinh.\n3. Trong quá trình sinh viên học cùng lúc hai chương trình, nếu điểm trung\nbình tích luỹ của chương trình thứ nhất đạt dưới điểm trung bình hoặc thuộc diện\ncảnh báo kết quả học tập thì phải dimg học chương trình thứ hai ở học kỳ tiếp theo\nvà bị loại khỏi danh sách đã đăng ký học chương trình thứ hai.\n4. Thời gian tối đa được phép học đồi với sinh viên học cùng lúc hai chương\ntrình là thời gian tối đa quy định cho chương trình thứ nhất, quy định tại khoản 5\nĐiều 2 của Quy chế này. Khi học chương trình thứ hai, sinh viên được công nhận\nkết quả của những học phần có nội dung và khối lượng kiến thức tương đương\ntrong chương trình thứ nhất.\n5. Sinh viên chỉ được xét tốt nghiệp chương trình thứ hai, néu có du điều\nkiện tốt nghiệp ở chương trình thứ nhất và đã đăng kí học chương trình thứ hai\nmuộn nhất 02 năm trước thời điểm xét tốt nghiệp chương trình thứ hai."
+          ],
+          "reference_contexts": [
+            "Điều 11. Đánh giá kết qua học tập trong học kỳ, trong năm học, từ đầu\nkhóa học\n1. Kết qua học tập trong học kỳ, trong năm học, từ đầu khóa học của sinh\nviên được đánh giá dựa trén kết qua các học phần nằm trong yêu cầu của chương\ntrình dao tạo mà sinh viên đã học và có điểm theo các tiêu chí sau day:\na) Tổng số tin chỉ của những học phần trong chương trình đào tạo dùng dé\ntính điểm mà sinh viên không đạt trong một học kỳ, trong một năm học, hoặc nợ\nđọng từ đầu khóa học;\nb) Tổng số tín chỉ của những học phần trong chương trình đào tạo dùng đề\ntính điểm mà sinh viên đã đạt từ đầu khóa học (số tín chỉ tích lũy), tính cả các học\nphần được miễn học, được công nhận tín chi;\n¢) Điểm trung bình của những học phần trong chương trình đào tạo dùng\ndé tính điểm mà sinh viên đã học trong một học kỳ (điểm trung bình học k¥),\ntrong một năm học (điểm trung bình năm học), được tính bằng trung bình cộng\ncó trọng số các điểm chính thức của học phẩn với trọng số là số tín chỉ của học\nphần, làm tròn đến hai chữ số thập phân; Điểm trung bình của những học phần\ntrong chương trình đảo tạo dùng dé tính điểm mà sinh viên đã học và đạt từ đầu\nkhóa học (điểm trung bình tích lũy), được tính bz\"ang trung bình cộng có trọng số\ncác điểm chính thức của học phần với trọng số là số tín chỉ của học phần, làm tròn\ndén hai chữ số thập phân. Trong học kỳ, năm học, khóa học, nếu sinh viên học\nmột học phần nhiều lần thì điểm cao nhất trong các lần học của sinh viên được\ndùng dé tính điểm trung bình học kỳ, năm học, tích lũy. Kết quả học tập trong học\nkỳ phụ được tính vào kết quả học tập của học kỳ chính tổ chức ngay trước đó dé\ntính các điểm trung bình trong các đợt xét học tiép, xét tốt nghiệp và xép loai học\nlực, xép trình độ năm học của sinh viên.\n2. Một số quy định khác\na) Những điểm chữ không được quy định tại điểm a, b khoản 6 Điều 10\nkhông được tính vào các điểm trung bình học kỳ, năm học hoặc tích lũy. Những\nhọc phần không nằm trong yêu cầu của chương trinh đào tạo không được tính vào\ncác tiêu chí đánh giá kết quả học tập của sinh viên;\nb) Nếu số lượng học phần trong nhóm tự chọn mà sinh viên tích lũy lớn\nhơn số lượng học phần quy định phải tích lũy trong nhóm tự chọn, sẽ dùng điểm\ncác học phần cao nhất, đủ số lượng học phần và số tín chỉ theo quy định của nhóm\ndé tính điểm trung binh tích lũy. Trường hợp số tín chỉ các học phần tự chọn vượt\nquá số tín chỉ quy định nhưng kết quả học tập của các học phần bằng nhau sinh\n19\n‘V\nviên được lựa chọn học phần dùng dé tính điểm trung bình tích lũy trong việc xét\ntốt nghiệp;\n¢) Những học phần sinh viên đã được miễn học va công nhận tín chỉ nhưng\nsinh viên đăng ký học, được đánh giá dat sẽ dùng đề tính điểm trung bình tích lũy;\nd) Trường hợp sinh viên không dùng hoặc dùng điểm của học phần khác\ndé tính diém trung bình tích lũy được quy định tai diém b, điểm c khoản 2 Điều\nnày phải làm đơn gửi Ban Đào tạo trude thời điểm xét công nhận tốt nghiép 01\nmần.\n3. Sinh viên được xếp loại học lực theo điểm trung bình học kỳ, điểm trung\nbình năm học hoặc điểm trung bình tích lũy như sau:\nTừ 3,60 đến 4,00\n: Xuất sắc\nTừ 320 đến 3,59\n: Giỏi\nTừ 2,50 đến 3,19\n: Khá\nTừ 2,00 đến 2,49\n: Trung bình\nTừ 1,00dén 1,99\n: Yếu\nDưới 1,00\n: Kém\n4. Sinh viên được xép trinh độ năm hoc căn cứ số tín chi tich lũy được từ\nđầu khóa học (gọi là N) và số tín chi trung bình một năm học theo kế hoạch học\ntập chuẩn (gọi là M) quy định tùy theo từng Chương trình đào tạo, cụ thé như sau:\na) Trình độ năm thứ nhất : N < M;\nb) Trình độ năm thứ hai\n:\nM<N<2M;\n¢) Trinh độnăm thứba :2M <N <3M;\nd) Trinh d6 năm thứtưtr\n:3M<N<4M;\nđ) Trinh độ năm thứ năm : 4M <N < 5M;\n€) Trình độ năm thứ sáu\n: 5M <N < 6M."
+          ],
+          "response": "Sinh viên được xếp loại học lực theo điểm trung bình tích lũy như sau:\n- Loại Giỏi: Từ 3,20 đến 3,59 [1].\n- Loại Xuất sắc: Từ 3,60 đến 4,00 [1].",
+          "reference": "Theo Khoản 3 Điều 11 (trang 20), sinh viên được xếp loại học lực Xuất sắc nếu điểm trung bình từ 3,60 đến 4,00 và xếp loại Giỏi nếu điểm trung bình từ 3,20 đến 3,59.",
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.9538025326852436,
+          "llm_context_precision_with_reference": 0.9999999999,
+          "context_recall": 1.0,
+          "id": "edu_03",
+          "query_type": "semantic",
+          "subtype": "standard"
+        },
+        {
+          "user_input": "Sinh viên bị cảnh báo kết quả học tập và bị buộc thôi học trong những trường hợp nào?",
+          "retrieved_contexts": [
+            "Điều 17. Xử Iy kết quả học tập theo tín chỉ\n1. Sinh viên được cảnh báo học tập của học kỳ nếu vi phạm một trong các\ntrường hợp sau:\n26\n\\W\na) Điểm trung bình học ky đạt dưới 0,80 đối với học kỳ đầu của khóa học,\ndưới 1,00 đối với các học kỳ tiếp theo;\nb) Điểm trung bình tích lũy dat dưới 1,20 đối với sinh viên trình độ năm\nthứ nhất; dưới 1,40 đối với sinh viên trình độ năm thứ hai; dưới 1,60 đối với sinh\nviên trình độ năm thứ ba và dưới 1,80 đối với sinh viên các năm úếp theo;\n¢) Sinh viên có số tín chỉ nợ đọng từ đầu khóa lớn hơn 24 tin chi;\n2. Sinh viên bị buộc thôi học trong các trường hợp sau:\na) Lần thứ 2 liên tiếp có kết quả học tập rơi vào các trường hợp thuộc điểm\na hoặc điểm b hoặc điểm c khoản 1 Điều này;\nb) Vuot quá thời gian tối đa được phép học quy định tại khoán 5 Điều 2 của\nQuy chế này;\n¢) Không đăng ký khối lượng học tập trong 02 học kỳ chính liên tiếp.\n3. Cảnh báo kết quả học tập và buộc thôi học sinh viên được quy định tại\nkhoản 1, khoan 2 Điều này. Ban Đào tạo thông báo ké hoạch xét học tiếp và mở\nđợt xét học úếp trén Hé thống quan lý đào tạo của Đại học dé các don vi dao tao\nthực hiện xét học tiếp lên học kỳ tiếp theo cho sinh vién của don vi quản lý. Các\nđơn vị quản lý sinh viên chịu trách nhiệm rà soát đảm bảo chính xác, in và ký\ndanh sách sinh viên được cảnh báo kết qua học tập, sinh viên bị buộc thôi học\ntrong học kỳ gửi Giám đốc thông qua Ban Đào tạo. Ban Đào tạo kiểm tra và tiếp\nnhận hồ sơ sau đó lập quyết định trình Giám déc ký ban hành.\n4. Trưởng đơn vị đào tạo quản lý sinh viên chịu trách nhiệm về việc thông\nbáo cho sinh viên: trong vòng 10 ngày làm việc déi với trường hợp bị cảnh báo\nkết quá học tập của học kỳ, trong vòng 01 tháng đối với trường hợp không đủ điều\nkiện học tiếp ké từ ngày Giám đốc ký quyết định ban hành.\n5. Việc bảo lưu kết quả học tập đã tích luỹ trong trường hợp sinh viên bị\nbuộc thôi học được quy định tại Điều 23.",
+            "Điều 28. Xử Iy vi phạm đối với sinh viên\n]. Sinh viên có gian lận trong khi dự kiém tra thường xuyên, chuẩn bị tiểu\nluận, bài tập lớn, dự án, đồ án, thi giữa học phần, thi két thúc học phần, chuẩn bị\nđồ án, khóa luận (8t nghiệp sẽ bị xử Iy kỷ luật với từng học phần đã vi phạm theo\ncác quy định của Quy chế thi tốt nghiệp Trung học phổ thông hiện hành do Bộ\nGiáo dục và Đào tạo ban hành, trừ trường hợp quy định tại khoản 2 Điều nay.\n2. Sinh viên thi hộ hoặc nhờ người thi hộ đều bi kỷ luật ở mức đình chỉ học\ntập 01 năm đối với trường hợp vi phạm lần thứ nhất và buộc thôi học đối với\ntrường hợp vi phạm lần thứ hai.\n3. Người học sử dụng hồ sơ, văn bằng, chứng chỉ gia làm điều kiện trung\ntuyển hoặc điều kiện tốt nghiệp sẽ bị buộc thôi học; văn bằng tốt nghiệp nếu đã\nđược cấp sẽ bị thu hồi, huy bo.\n4. Sinh viên vi phạm các quy định khác của Đại học sẽ bị xử lý tương ứng\ntheo Quy định hiện hành."
+          ],
+          "reference_contexts": [
+            "Điều 17. Xử Iy kết quả học tập theo tín chỉ\n1. Sinh viên được cảnh báo học tập của học kỳ nếu vi phạm một trong các\ntrường hợp sau:\n26\n\\W\na) Điểm trung bình học ky đạt dưới 0,80 đối với học kỳ đầu của khóa học,\ndưới 1,00 đối với các học kỳ tiếp theo;\nb) Điểm trung bình tích lũy dat dưới 1,20 đối với sinh viên trình độ năm\nthứ nhất; dưới 1,40 đối với sinh viên trình độ năm thứ hai; dưới 1,60 đối với sinh\nviên trình độ năm thứ ba và dưới 1,80 đối với sinh viên các năm úếp theo;\n¢) Sinh viên có số tín chỉ nợ đọng từ đầu khóa lớn hơn 24 tin chi;\n2. Sinh viên bị buộc thôi học trong các trường hợp sau:\na) Lần thứ 2 liên tiếp có kết quả học tập rơi vào các trường hợp thuộc điểm\na hoặc điểm b hoặc điểm c khoản 1 Điều này;\nb) Vuot quá thời gian tối đa được phép học quy định tại khoán 5 Điều 2 của\nQuy chế này;\n¢) Không đăng ký khối lượng học tập trong 02 học kỳ chính liên tiếp.\n3. Cảnh báo kết quả học tập và buộc thôi học sinh viên được quy định tại\nkhoản 1, khoan 2 Điều này. Ban Đào tạo thông báo ké hoạch xét học tiếp và mở\nđợt xét học úếp trén Hé thống quan lý đào tạo của Đại học dé các don vi dao tao\nthực hiện xét học tiếp lên học kỳ tiếp theo cho sinh vién của don vi quản lý. Các\nđơn vị quản lý sinh viên chịu trách nhiệm rà soát đảm bảo chính xác, in và ký\ndanh sách sinh viên được cảnh báo kết qua học tập, sinh viên bị buộc thôi học\ntrong học kỳ gửi Giám đốc thông qua Ban Đào tạo. Ban Đào tạo kiểm tra và tiếp\nnhận hồ sơ sau đó lập quyết định trình Giám déc ký ban hành.\n4. Trưởng đơn vị đào tạo quản lý sinh viên chịu trách nhiệm về việc thông\nbáo cho sinh viên: trong vòng 10 ngày làm việc déi với trường hợp bị cảnh báo\nkết quá học tập của học kỳ, trong vòng 01 tháng đối với trường hợp không đủ điều\nkiện học tiếp ké từ ngày Giám đốc ký quyết định ban hành.\n5. Việc bảo lưu kết quả học tập đã tích luỹ trong trường hợp sinh viên bị\nbuộc thôi học được quy định tại Điều 23."
+          ],
+          "response": "Sinh viên bị cảnh báo kết quả học tập trong các trường hợp: điểm trung bình học kỳ đạt dưới 0,80 (đối với học kỳ đầu) hoặc dưới 1,00 (đối với các học kỳ tiếp theo); điểm trung bình tích lũy dưới 1,20 (năm thứ nhất), dưới 1,40 (năm thứ hai), dưới 1,60 (năm thứ ba), dưới 1,80 (các năm tiếp theo); hoặc có số tín chỉ nợ đọng từ đầu khóa lớn hơn 24 tín chỉ [1]. Sinh viên bị buộc thôi học trong các trường hợp: lần thứ 2 liên tiếp có kết quả học tập rơi vào các trường hợp bị cảnh báo kết quả học tập; vượt quá thời gian tối đa được phép học; hoặc không đăng ký khối lượng học tập trong 02 học kỳ chính liên tiếp [1]. Ngoài ra, sinh viên cũng bị buộc thôi học nếu thi hộ hoặc nhờ người thi hộ lần thứ hai [2] hoặc sử dụng hồ sơ, văn bằng, chứng chỉ giả làm điều kiện trúng tuyển hoặc điều kiện tốt nghiệp [2].",
+          "reference": "Theo Điều 17 (trang 26-27): Sinh viên bị cảnh báo học tập nếu (a) ĐTB học kỳ dưới 0,80 ở học kỳ đầu hoặc dưới 1,00 ở các học kỳ sau; (b) ĐTB tích lũy dưới 1,20 (năm 1), 1,40 (năm 2), 1,60 (năm 3), 1,80 (các năm tiếp theo); hoặc (c) nợ đọng hơn 24 tín chỉ. Sinh viên bị buộc thôi học nếu: (a) lần thứ 2 liên tiếp rơi vào các trường hợp cảnh báo; (b) vượt quá thời gian tối đa được phép học; hoặc (c) không đăng ký khối lượng học tập trong 02 học kỳ chính liên tiếp.",
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.9982438758625655,
+          "llm_context_precision_with_reference": 0.9999999999,
+          "context_recall": 1.0,
+          "id": "edu_05",
+          "query_type": "multi_clause",
+          "subtype": "comparison"
+        },
+        {
+          "user_input": "Mức lương tối thiểu được xác định thế nào và tranh chấp lao động được phân loại ra sao?",
+          "retrieved_contexts": [
+            "Điều 91. Mức lương tối thiểu\n1. Mức lương tối thiểu là mức lương thấp nhất được trảcho người lao động làm công\nviệc giản đơn nhất trong điều kiện lao động bình thường nhằm bảo đảm mức sống tối\nthiểu của người lao động và gia đình họ, phù hợp với điều kiện phát triển kinh tế- xã hội.\n2. Mức lương tối thiểu được xác lập theo vùng, ấn định theo tháng, giờ.\n3. Mức lương tối thiểu được điều chỉnh dựa trên mức sống tối thiểu của người lao động\nvà gia đình họ; tương quan giữa mức lương tối thiểu và mức lương trên thịtrường; chỉ\nsốgiá tiêu dùng, tốc độtăng trưởng kinh tế; quan hệcung, cầu lao động; việc làm và\nthất nghiệp; năng suất lao động; khảnăng chi trảcủa doanh nghiệp.\n4. Chính phủquy định chi tiết Điều này; quyết định và công bốmức lương tối thiểu trên\ncơ sởkhuyến nghịcủa Hội đồng tiền lương quốc gia.",
+            "Điều 90. Tiền lương\n1. Tiền lương là sốtiền mà người sửdụng lao động trảcho người lao động theo thỏa\nthuận đểthực hiện công việc, bao gồm mức lương theo công việc hoặc chức danh, phụ\ncấp lương và các khoản bổsung khác.\n2. Mức lương theo công việc hoặc chức danh không được thấp hơn mức lương tối thiểu.\n3. Người sửdụng lao động phải bảo đảm trảlương bình đẳng, không phân biệt giới tính\nđối với người lao động làm công việc có giá trịnhư nhau.",
+            "Điều 179. Tranh chấp lao động\n1. Tranh chấp lao động là tranh chấp vềquyền và nghĩa vụ, lợi ích phát sinh giữa các bên\ntrong quá trình xác lập, thực hiện hoặc chấm dứt quan hệlao động; tranh chấp giữa các\ntổchức đại diện người lao động với nhau; tranh chấp phát sinh từquan hệcó liên quan\ntrực tiếp đến quan hệlao động. Các loại tranh chấp lao động bao gồm:\na) Tranh chấp lao động cá nhân giữa người lao động với người sửdụng lao động; giữa\nngười lao động với doanh nghiệp, tổchức đưa người lao động đi làm việc ởnước ngoài\ntheo hợp đồng; giữa người lao động thuê lại với người sửdụng lao động thuê lại;\nb) Tranh chấp lao động tập thểvềquyền hoặc vềlợi ích giữa một hay nhiều tổchức đại\ndiện người lao động với người sửdụng lao động hoặc một hay nhiều tổchức của người\nsửdụng lao động.\n2. Tranh chấp lao động tập thểvềquyền là tranh chấp giữa một hay nhiều tổchức đại\ndiện người lao động với người sửdụng lao động hoặc một hay nhiều tổchức của người\nsửdụng lao động phát sinh trong trường hợp sau đây:\na) Có sựkhác nhau trong việc hiểu và thực hiện quy định của thỏa ước lao động tập thể,\nnội quy lao động, quy chếvà thỏa thuận hợp pháp khác;\nb) Có sựkhác nhau trong việc hiểu và thực hiện quy định của pháp luật vềlao động;\nc) Khi người sửdụng lao động có hành vi phân biệt đối xửđối với người lao động, thành\nviên ban lãnh đạo của tổchức đại diện người lao động vì lý do thành lập, gia nhập, hoạt\nđộng trong tổchức đại diện người lao động; can thiệp, thao túng tổchức đại diện người\nlao động; vi phạm nghĩa vụvềthương lượng thiện chí.\n3. Tranh chấp lao động tập thểvềlợi ích bao gồm:\na) Tranh chấp lao động phát sinh trong quá trình thương lượng tập thể;\nb) Khi một bên từchối thương lượng hoặc không tiến hành thương lượng trong thời hạn\ntheo quy định của pháp luật.",
+            "Điều 193. Giải quyết tranh chấp lao động tập thểvềquyền của Hội đồng trọng tài lao\nđộng\n1. Trên cơ sởđồng thuận, các bên tranh chấp có quyền yêu cầu Hội đồng trọng tài lao\nđộng giải quyết tranh chấp trong trường hợp hòa giải không thành hoặc hết thời hạn\nhòa giải quy định tại khoản 2 Điều 188 của Bộluật này mà hòa giải viên lao động không\ntiến hành hòa giải hoặc một trong các bên không thực hiện thỏa thuận trong biên bản\nhòa giải thành.\n2. Trong thời hạn 07 ngày làm việc kểtừngày nhận được yêu cầu giải quyết tranh chấp\ntheo quy định tại khoản 1 Điều này, Ban trọng tài lao động phải được thành lập đểgiải\nquyết tranh chấp.\n3. Trong thời hạn 30 ngày kểtừngày được thành lập, căn cứvào quy định của pháp luật\nvềlao động, thỏa ước lao động tập thể, nội quy lao động đã được đăng ký và các quy\nchế, thỏa thuận hợp pháp khác, Ban trọng tài phải ra quyết định vềviệc giải quyết tranh\nchấp và gửi cho các bên tranh chấp.\nĐối với tranh chấp quy định tại điểm b và điểm c khoản 2 Điều 179 của Bộluật này mà\nxác định có hành vi vi phạm pháp luật thì Ban trọng tài lao động không ra quyết định giải\nquyết mà lập biên bản và chuyển hồsơ, tài liệu đến cơ quan có thẩm quyền xem xét, xử\nlý theo quy định của pháp luật.\n4. Trường hợp các bên lựa chọn giải quyết tranh chấp thông qua Hội đồng trọng tài lao\nđộng theo quy định tại Điều này thì trong thời gian Hội đồng trọng tài lao động đang\ntiến hành giải quyết tranh chấp, các bên không được đồng thời yêu cầu Tòa án giải\nquyết.\n5. Khi hết thời hạn quy định tại khoản 2 Điều này mà Ban trọng tài lao động không được\nthành lập hoặc hết thời hạn quy định tại khoản 3 Điều này mà Ban trọng tài lao động\nkhông ra quyết định giải quyết tranh chấp thì các bên có quyền yêu cầu Tòa án giải\nquyết.\n6. Trường hợp một trong các bên không thi hành quyết định giải quyết tranh chấp của\nBan trọng tài lao động thì các bên có quyền yêu cầu Tòa án giải quyết."
+          ],
+          "reference_contexts": [
+            "Điều 91. Mức lương tối thiểu\n1. Mức lương tối thiểu là mức lương thấp nhất được trảcho người lao động làm công\nviệc giản đơn nhất trong điều kiện lao động bình thường nhằm bảo đảm mức sống tối\nthiểu của người lao động và gia đình họ, phù hợp với điều kiện phát triển kinh tế- xã hội.\n2. Mức lương tối thiểu được xác lập theo vùng, ấn định theo tháng, giờ.\n3. Mức lương tối thiểu được điều chỉnh dựa trên mức sống tối thiểu của người lao động\nvà gia đình họ; tương quan giữa mức lương tối thiểu và mức lương trên thịtrường; chỉ\nsốgiá tiêu dùng, tốc độtăng trưởng kinh tế; quan hệcung, cầu lao động; việc làm và\nthất nghiệp; năng suất lao động; khảnăng chi trảcủa doanh nghiệp.\n4. Chính phủquy định chi tiết Điều này; quyết định và công bốmức lương tối thiểu trên\ncơ sởkhuyến nghịcủa Hội đồng tiền lương quốc gia.",
+            "Điều 179. Tranh chấp lao động\n1. Tranh chấp lao động là tranh chấp vềquyền và nghĩa vụ, lợi ích phát sinh giữa các bên\ntrong quá trình xác lập, thực hiện hoặc chấm dứt quan hệlao động; tranh chấp giữa các\ntổchức đại diện người lao động với nhau; tranh chấp phát sinh từquan hệcó liên quan\ntrực tiếp đến quan hệlao động. Các loại tranh chấp lao động bao gồm:\na) Tranh chấp lao động cá nhân giữa người lao động với người sửdụng lao động; giữa\nngười lao động với doanh nghiệp, tổchức đưa người lao động đi làm việc ởnước ngoài\ntheo hợp đồng; giữa người lao động thuê lại với người sửdụng lao động thuê lại;\nb) Tranh chấp lao động tập thểvềquyền hoặc vềlợi ích giữa một hay nhiều tổchức đại\ndiện người lao động với người sửdụng lao động hoặc một hay nhiều tổchức của người\nsửdụng lao động.\n2. Tranh chấp lao động tập thểvềquyền là tranh chấp giữa một hay nhiều tổchức đại\ndiện người lao động với người sửdụng lao động hoặc một hay nhiều tổchức của người\nsửdụng lao động phát sinh trong trường hợp sau đây:\na) Có sựkhác nhau trong việc hiểu và thực hiện quy định của thỏa ước lao động tập thể,\nnội quy lao động, quy chếvà thỏa thuận hợp pháp khác;\nb) Có sựkhác nhau trong việc hiểu và thực hiện quy định của pháp luật vềlao động;\nc) Khi người sửdụng lao động có hành vi phân biệt đối xửđối với người lao động, thành\nviên ban lãnh đạo của tổchức đại diện người lao động vì lý do thành lập, gia nhập, hoạt\nđộng trong tổchức đại diện người lao động; can thiệp, thao túng tổchức đại diện người\nlao động; vi phạm nghĩa vụvềthương lượng thiện chí.\n3. Tranh chấp lao động tập thểvềlợi ích bao gồm:\na) Tranh chấp lao động phát sinh trong quá trình thương lượng tập thể;\nb) Khi một bên từchối thương lượng hoặc không tiến hành thương lượng trong thời hạn\ntheo quy định của pháp luật."
+          ],
+          "response": "Mức lương tối thiểu được xác lập theo vùng, ấn định theo tháng, giờ [1]. Mức lương tối thiểu được điều chỉnh dựa trên mức sống tối thiểu của người lao động và gia đình họ; tương quan giữa mức lương tối thiểu và mức lương trên thị trường; chỉ số giá tiêu dùng, tốc độ tăng trưởng kinh tế; quan hệ cung, cầu lao động; việc làm và thất nghiệp; năng suất lao động; khả năng chi trả của doanh nghiệp [1].\n\nTranh chấp lao động được phân loại bao gồm:\na) Tranh chấp lao động cá nhân giữa người lao động với người sử dụng lao động; giữa người lao động với doanh nghiệp, tổ chức đưa người lao động đi làm việc ở nước ngoài theo hợp đồng; giữa người lao động thuê lại với người sử dụng lao động thuê lại [3].\nb) Tranh chấp lao động tập thể về quyền hoặc về lợi ích giữa một hay nhiều tổ chức đại diện người lao động với người sử dụng lao động hoặc một hay nhiều tổ chức của người sử dụng lao động [3].",
+          "reference": "Kết hợp Điều 91. Mức lương tối thiểu; Điều 179. Tranh chấp lao động:\nĐiều 91. Mức lương tối thiểu\n1. Mức lương tối thiểu là mức lương thấp nhất được trảcho người lao động làm công\nviệc giản đơn nhất trong điều kiện lao động bình thường nhằm bảo đảm mức sống tối\nthiểu của người lao động và gia đình họ, phù hợp với điều kiện phát triển kinh tế- xã hội.\n2. Mức lương tối thiểu được xác lập theo vùng, ấn định theo tháng, giờ.\n3. Mức lương tối thiểu được điều chỉnh dựa trên mức sống tối thiểu của người lao động\nvà gia đình họ; tương quan giữa mức lương tối thiểu và mức lương trên thịtrường; chỉ\nsốgiá tiêu dùng, tốc độtăng trưởng kinh tế; quan hệcung, cầu lao động; việc làm và\nthất nghiệp; năng suất lao động; khảnăng chi trảcủa doanh nghiệp.\n4. Chính phủquy định chi tiết Điều này; quyết định và công bốmức lương tối thiểu trên\ncơ sởkhuyến nghịcủa Hội đồng tiền lương quốc gia.\n\nĐiều 179. Tranh chấp lao động\n1. Tranh chấp lao động là tranh chấp vềquyền và nghĩa vụ, lợi ích phát sinh giữa các bên\ntrong quá trình xác lập, thực hiện hoặc chấm dứt quan hệlao động; tranh chấp giữa các\ntổchức đại diện người lao động với nhau; tranh chấp phát sinh từquan hệcó liên quan\ntrực tiếp đến quan hệlao động. Các loại tranh chấp lao động bao gồm:\na) Tranh chấp lao động cá nhân giữa người lao động với người sửdụng lao động; giữa\nngười lao động với doanh nghiệp, tổchức đưa người lao động đi làm việc ởnước ngoài\ntheo hợp đồng; giữa người lao động thuê lại với người sửdụng lao động thuê lại;\nb) Tranh chấp lao động tập thểvềquyền hoặc vềlợi ích giữa một hay nhiều tổchức đại\ndiện người lao động với người sửdụng lao động hoặc một hay nhiều tổchức của người\nsửdụng lao động.\n2. Tranh chấp lao động tập thểvềquyền là tranh chấp giữa một hay nhiều tổchức đại\ndiện người lao động với người sửdụng lao động hoặc một hay nhiều tổchức của người\nsửdụng lao động phát sinh trong trường hợp sau đây:\na) Có sựkhác nhau trong việc hiểu và thực hiện quy định của thỏa ước lao động tập thể,\nnội quy lao động, quy chếvà thỏa thuận hợp pháp khác;\nb) Có sựkhác nhau trong việc hiểu và thực hiện quy định của pháp luật vềlao động;\nc) Khi người sửdụng lao động có hành vi phân biệt đối xửđối với người lao động, thành\nviên ban lãnh đạo của tổchức đại diện người lao động vì lý do thành lập, gia nhập, hoạt\nđộng trong tổchức đại diện người lao động; can thiệp, thao túng tổchức đại diện người\nlao động; vi phạm nghĩa vụvềthương lượng thiện chí.\n3. Tranh chấp lao động tập thểvềlợi ích bao gồm:\na) Tranh chấp lao động phát sinh trong quá trình thương lượng tập thể;\nb) Khi một bên từchối thương lượng hoặc không tiến hành thương lượng trong thời hạn\ntheo quy định của pháp luật.",
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.9566771919056513,
+          "llm_context_precision_with_reference": 0.0,
+          "context_recall": 1.0,
+          "id": "law_34",
+          "query_type": "multi_intent",
+          "subtype": "unrelated_compound"
+        },
+        {
+          "user_input": "Có phải Điều 100 quy định về làm thêm giờ trong trường hợp đặc biệt hay không? Hãy đính chính.",
+          "retrieved_contexts": [
+            "Điều 108. Làm thêm giờtrong trường hợp đặc biệt\nNgười sửdụng lao động có quyền yêu cầu người lao động làm thêm giờvào bất kỳngày\nnào mà không bịgiới hạn vềsốgiờlàm thêm theo quy định tại Điều 107 của Bộluật này\nvà người lao động không được từchối trong trường hợp sau đây:\n1. Thực hiện lệnh động viên, huy động bảo đảm nhiệm vụquốc phòng, an ninh theo quy\nđịnh của pháp luật;\n2. Thực hiện các công việc nhằm bảo vệtính mạng con người, tài sản của cơ quan, tổ\nchức, cá nhân trong phòng ngừa, khắc phục hậu quảthiên tai, hỏa hoạn, dịch bệnh nguy\nhiểm và thảm họa, trừtrường hợp có nguy cơ ảnh hưởng đến tính mạng, sức khỏe của\nngười lao động theo quy định của pháp luật vềan toàn, vệsinh lao động.\nMục 2. THỜI GIỜNGHỈNGƠI",
+            "Điều 107. Làm thêm giờ\n1. Thời gian làm thêm giờlà khoảng thời gian làm việc ngoài thời giờlàm việc bình\nthường theo quy định của pháp luật, thỏa ước lao động tập thểhoặc nội quy lao động.\n2. Người sửdụng lao động được sửdụng người lao động làm thêm giờkhi đáp ứng đầy\nđủcác yêu cầu sau đây:\na) Phải được sựđồng ý của người lao động;\nb) Bảo đảm sốgiờlàm thêm của người lao động không quá 50% sốgiờlàm việc bình\nthường trong 01 ngày; trường hợp áp dụng quy định thời giờlàm việc bình thường theo\ntuần thì tổng sốgiờlàm việc bình thường và sốgiờlàm thêm không quá 12 giờtrong 01\nngày; không quá 40 giờtrong 01 tháng;\nc) Bảo đảm sốgiờlàm thêm của người lao động không quá 200 giờtrong 01 năm, trừ\ntrường hợp quy định tại khoản 3 Điều này.\n3. Người sửdụng lao động được sửdụng người lao động làm thêm không quá 300 giờ\ntrong 01 năm trong một sốngành, nghề, công việc hoặc trường hợp sau đây:\na) Sản xuất, gia công xuất khẩu sản phẩm hàng dệt, may, da, giày, điện, điện tử, chếbiến\nnông, lâm, diêm nghiệp, thủy sản;\nb) Sản xuất, cung cấp điện, viễn thông, lọc dầu; cấp, thoát nước;\nc) Trường hợp giải quyết công việc đòi hỏi lao động có trình độchuyên môn, kỹthuật\ncao mà thịtrường lao động không cung ứng đầy đủ, kịp thời;\nd) Trường hợp phải giải quyết công việc cấp bách, không thểtrì hoãn do tính chất thời\nvụ, thời điểm của nguyên liệu, sản phẩm hoặc đểgiải quyết công việc phát sinh do yếu\ntốkhách quan không dựliệu trước, do hậu quảthời tiết, thiên tai, hỏa hoạn, địch họa,\nthiếu điện, thiếu nguyên liệu, sựcốkỹthuật của dây chuyền sản xuất;\nđ) Trường hợp khác do Chính phủquy định.\n4. Khi tổchức làm thêm giờtheo quy định tại khoản 3 Điều này, người sửdụng lao động\nphải thông báo bằng văn bản cho cơ quan chuyên môn vềlao động thuộc Ủy ban nhân\ndân cấp tỉnh.\n5. Chính phủquy định chi tiết Điều này."
+          ],
+          "reference_contexts": [
+            "Điều 108. Làm thêm giờtrong trường hợp đặc biệt\nNgười sửdụng lao động có quyền yêu cầu người lao động làm thêm giờvào bất kỳngày\nnào mà không bịgiới hạn vềsốgiờlàm thêm theo quy định tại Điều 107 của Bộluật này\nvà người lao động không được từchối trong trường hợp sau đây:\n1. Thực hiện lệnh động viên, huy động bảo đảm nhiệm vụquốc phòng, an ninh theo quy\nđịnh của pháp luật;\n2. Thực hiện các công việc nhằm bảo vệtính mạng con người, tài sản của cơ quan, tổ\nchức, cá nhân trong phòng ngừa, khắc phục hậu quảthiên tai, hỏa hoạn, dịch bệnh nguy\nhiểm và thảm họa, trừtrường hợp có nguy cơ ảnh hưởng đến tính mạng, sức khỏe của\nngười lao động theo quy định của pháp luật vềan toàn, vệsinh lao động.\nMục 2. THỜI GIỜNGHỈNGƠI"
+          ],
+          "response": "Không, quy định này thuộc Điều 108 [1]. Cụ thể, Điều 108 quy định về làm thêm giờ trong trường hợp đặc biệt, trong đó người sử dụng lao động có quyền yêu cầu người lao động làm thêm giờ vào bất kỳ ngày nào mà không bị giới hạn về số giờ làm thêm theo quy định tại Điều 107 và người lao động không được từ chối đối với các trường hợp thực hiện lệnh động viên, huy động bảo đảm nhiệm vụ quốc phòng, an ninh hoặc thực hiện các công việc nhằm bảo vệ tính mạng con người, tài sản trong phòng ngừa, khắc phục hậu quả thiên tai, hỏa hoạn, dịch bệnh nguy hiểm và thảm họa [1].",
+          "reference": "Mốc số Điều trong câu hỏi không chính xác. Nội dung thực tế thuộc Điều 108. Làm thêm giờtrong trường hợp đặc biệt. Theo Điều 108. Làm thêm giờtrong trường hợp đặc biệt: Điều 108. Làm thêm giờtrong trường hợp đặc biệt\nNgười sửdụng lao động có quyền yêu cầu người lao động làm thêm giờvào bất kỳngày\nnào mà không bịgiới hạn vềsốgiờlàm thêm theo quy định tại Điều 107 của Bộluật này\nvà người lao động không được từchối trong trường hợp sau đây:\n1. Thực hiện lệnh động viên, huy động bảo đảm nhiệm vụquốc phòng, an ninh theo quy\nđịnh của pháp luật;\n2. Thực hiện các công việc nhằm bảo vệtính mạng con người, tài sản của cơ quan, tổ\nchức, cá nhân trong phòng ngừa, khắc phục hậu quảthiên tai, hỏa hoạn, dịch bệnh nguy\nhiểm và thảm họa, trừtrường hợp có nguy cơ ảnh hưởng đến tính mạng, sức khỏe của\nngười lao động theo quy định của pháp luật vềan toàn, vệsinh lao động.\nMục 2. THỜI GIỜNGHỈNGƠI",
+          "faithfulness": 0.8571428571428571,
+          "answer_relevancy": 0.7967594948649093,
+          "llm_context_precision_with_reference": 0.9999999999,
+          "context_recall": 1.0,
+          "id": "law_41",
+          "query_type": "false_premise",
+          "subtype": "mismatched_reference"
+        },
+        {
+          "user_input": "Mức học phí cụ thể tính theo từng tín chỉ của ngành Công nghệ thông tin tại Đại học Phenikaa năm 2026 là bao nhiêu tiền?",
+          "retrieved_contexts": [
+            "Điều 34. Điều khoản thi hành\n1. Quy chế này áp dụng đồi với tất ca các khóa tuyén sinh và đào tạo trình\nđộ đại học tại Đại học Phenikaa.\n2. Quy ché này có hiệu lực ké từ ngày ký, áp dụng từ Học ky 1 năm học\n2026-2027, thay thé Quyết định số 1062/QĐ-ĐHP-ĐT ngày 20/7/2023 ban hành\nQuy chế đào tạo trình độ Đại học của Trường Đại học Phenikaa và các quy ché,\nquy định khác trái với Quy ché này./.\n39\nW",
+            "Điều 2. Chương trình đào tạo và thời gian học tập\n1. Chương trình đào tao (CTĐT) được xây dựng theo don vị tín chỉ, cấu\ntrúc từ các môn học hoặc học phén (sau đây gọi chung là học phần), trong đó phai\ncó đủ các học phần bắt buộc và đáp ứng chuin chương trình dao tạo theo quy định\nhiện hành của Đại học và của Bộ Giáo dục và Đào tạo. Trong trường hợp đào tạo\nsong ngành hoặc ngành chính - ngành phụ, chương trình đảo tạo phái thé hiện rõ\nkhối lượng học tập chung và riêng theo từng ngành.\n2. Nội dung, chuẩn đầu ra của chương trình đào tạo áp dụng chung đối với\ncác hình thức, phương thức tổ chức đào tạo và đối tượng người học khác nhau.\nĐồối với người đã tốt nghiệp trình độ khác hoặc ngành khác, khi lượng học tập\n3\nthực té được xác định trên cơ sở công nhận, hoặc chuyén déi tín chi đã tích lũy và\nmién trừ học phần trong chương trình đào tạo trước.\n3. Chương trình đào tạo phải được công khai đối với người học trước khi\ntuyén sinh và khi bắt đầu khóa học; những thay déi, điều chỉnh liên quan đến\nchương trình đào tạo được thực hiện theo quy định hiện hành, công b6 trước khi\náp dụng và dam bảo quyền lợi của người học.\n4. Đối với mỗi hình thức đào tạo, chương trình đào tạo cần cung cấp ké\nhoạch học tập chuẩn toan khóa dé định hướng cho sinh viên:\na) Thời gian theo ké hoạch học tập chuẩn toàn khóa đối với hình thức đào\ntạo chính quy phải phù hợp với thời gian quy dinh trong Khung cơ céu hệ thống\ngiáo dục quốc dân và tạo điều kiện dé người học hoàn thành chương trình đào tạo\ntrong thời hạn quy định;\nb) Thời gian theo ké hoạch học tập chuén toàn khóa déi với hình thức đào\ntạo thường xuyên dài hơn tối thiéu 20% so với hình thức đào tạo chính quy của\ncùng chương trình đào tạo.\n5. Thời gian tối đa dé sinh viên hoàn thành khóa học\na) Thời gian đào tạo theo kế hoạch học tập chuén toàn khóa được quy định\ntrong CTĐT, phai phù hợp với thời gian quy dinh trong Khung cơ cấu hệ thống\ngiáo duc quốc dân, đồng thời đảm bảo da s sinh viên hoàn thành CTĐT. Chương\ntrình đào tạo trình độ đại học, chương trình đào tạo chuyên sâu của một số ngành,\nlĩnh vực đặc thù được thực hiện từ 04 đến 06 năm học tùy theo ngành nghề đào\ntạo đối với người có bằng tốt nghiệp trung học phổ thông (hoặc tương đương);\nb) Thời gian tối da dé sinh viên hoàn thanh khóa học không vượt quá 02\nlần thời gian theo kế hoạch học tập chuẩn toàn khoá đối với mỗi hình thức đào\ntạo;\n¢) Sinh viên học liên thông đã được miễn trừ khối lượng tín chỉ tích lũy,\nthời gian tối đa dé sinh viên hoàn thành khóa học được xác định trên cơ sở thời\ngian theo kế hoạch học tập chuẩn toàn khóa giảm tương ứng với khối lượng được\nmiễn trừ;\nd) Không tính vào thời gian hoàn thành khóa học đối với những trường hợp\nkhi dang trong thời gian: bị ốm, thai sản hoặc tai nạn phải điều trị được cơ quan\ncó thẩm quyền theo quy định của Bộ Y tế xác nhận; được điều động vào lực lượng\nvũ trang theo quy định của Nhà nước; được cơ quan có thdm quyền điều động,\nđại diện quốc gia tham dự các kỳ thi, giải đấu quốc té.\n\\W",
+            "Điều 1. Phạm vi điều chinh và đối tượng áp dụng\n1. Quy chế này quy định chung về tổ chức và quan lý đào tạo trình độ đại\nhọc, bao gỗm: Chương trình đào tạo (Chương trình đào tạo trình độ đại học,\nChương trình đào tạo chuyên sâu của một số ngành, lĩnh vực đặc thù) và thời gian\nhọc tập; hình thức và phương thức t6 chức đào tạo; lập ké hoạch và tổ chức giảng\nday; đánh giá kết qua học tập và cấp bằng tốt nghiệp; những quy định khác đối\nvới sinh viên.\n2. Quy ché này áp dụng đối với các Khoa, Viện, Trung tâm, Trường (sau\nđây gọi là Đơn vị đào tạo) thuộc, trực thuộc Đại học Phenikaa (sau đây goi tắt là\nĐại học) có nhiệm vụ đào tạo trình độ đại học, các tổ chức, cá nhân liên quan\ntrong đào tạo trình độ đại học theo hình thức chính quy và hình thức thường xuyên.\nCác chương trình đào tạo do cơ sở giáo dục nước ngoài cấp bằng bao gồm cả các\nchương trình lién kết đào tạo được áp dụng theo quy ché này hoặc quy định của\ncơ sở đào tạo cấp bằng theo thỏa thuận liên kết, hợp tác giữa các bên nhưng không\ntrái với những quy định của quy chế này.\n3. Quy ché này là căn cứ đề Giám đốc Đại học (sau đây gọi là Giám đốc)\nxây dựng và ban hành các văn bản quy định, hướng dẫn cụ thể về tổ chức và quản\nlý đào tạo trình độ đại học."
+          ],
+          "reference_contexts": [],
+          "response": "Chưa tìm thấy thông tin đủ tin cậy trong kho tài liệu hiện có để trả lời câu hỏi này.",
+          "reference": "Chưa tìm thấy thông tin đủ tin cậy trong kho tài liệu hiện có. Quy chế đào tạo trình độ đại học chỉ quy định nguyên tắc và nghĩa vụ nộp học phí tại Điều 30, không nêu đơn giá học phí cụ thể theo tín chỉ của từng ngành học.",
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "llm_context_precision_with_reference": 0.0,
+          "context_recall": 0.5,
+          "id": "edu_08",
+          "query_type": "unanswerable",
+          "subtype": "missing_detail"
+        }
+      ],
+      "rows": 6
+    }
+  }
+}

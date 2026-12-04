@@ -204,11 +204,11 @@ flowchart TD
 
 ### UC05 - Quản lý lịch sử phiên hỏi đáp
 
-| Trường             | Nội dung                                                                                                                |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| **Mã UC**          | UC05                                                                                                                    |
-| **Tên ca sử dụng** | Xem lại hoặc xóa lịch sử phiên hỏi đáp                                                                                  |
-| **Tác nhân chính** | Người dùng tra cứu                                                                                                      |
+| Trường             | Nội dung                                                                                                              |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| **Mã UC**          | UC05                                                                                                                  |
+| **Tên ca sử dụng** | Xem lại hoặc xóa lịch sử phiên hỏi đáp                                                                                |
+| **Tác nhân chính** | Người dùng tra cứu                                                                                                    |
 | **Tiền điều kiện** | Người dùng đã có phiên hỏi đáp hoặc đã đăng nhập theo chính sách của hệ thống.                                        |
 | **Hậu điều kiện**  | Danh sách phiên được hiển thị theo lĩnh vực/thời gian; phiên được mở lại hoặc xóa theo yêu cầu.                       |
 | **Luồng chính**    | 1. Mở lịch sử.<br>2. Lọc theo lĩnh vực/thời gian.<br>3. Chọn phiên để xem lại ngữ cảnh multi-turn.<br>4. Xóa nếu cần. |
@@ -217,16 +217,16 @@ flowchart TD
 
 ### UC06 - Giám sát ingestion và báo cáo độ tin cậy
 
-| Trường             | Nội dung                                                                                                                        |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| **Mã UC**          | UC06                                                                                                                            |
-| **Tên ca sử dụng** | Theo dõi ingestion/indexing và xem báo cáo câu hỏi độ tin cậy thấp                                                             |
-| **Tác nhân chính** | Quản trị viên                                                                                                                  |
-| **Tiền điều kiện** | Admin đã xác thực; hệ thống đã ghi nhận các tác vụ ingestion và dữ liệu hỏi đáp.                                             |
-| **Hậu điều kiện**  | Admin xem được trạng thái/log xử lý và các vùng tri thức có câu hỏi dưới ngưỡng tin cậy.                                    |
+| Trường             | Nội dung                                                                                                                                           |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Mã UC**          | UC06                                                                                                                                               |
+| **Tên ca sử dụng** | Theo dõi ingestion/indexing và xem báo cáo câu hỏi độ tin cậy thấp                                                                                 |
+| **Tác nhân chính** | Quản trị viên                                                                                                                                      |
+| **Tiền điều kiện** | Admin đã xác thực; hệ thống đã ghi nhận các tác vụ ingestion và dữ liệu hỏi đáp.                                                                   |
+| **Hậu điều kiện**  | Admin xem được trạng thái/log xử lý và các vùng tri thức có câu hỏi dưới ngưỡng tin cậy.                                                           |
 | **Luồng chính**    | 1. Mở màn hình giám sát.<br>2. Xem trạng thái/log chunking, embedding.<br>3. Lọc báo cáo theo miền/thời gian.<br>4. Xem chi tiết câu hỏi và nguồn. |
-| **Luồng rẽ nhánh** | Không có dữ liệu trong bộ lọc: hiển thị báo cáo rỗng; tác vụ đang chạy: hiển thị trạng thái hiện tại.                       |
-| **Luồng ngoại lệ** | Log hoặc báo cáo không tải được: thông báo lỗi và cho phép thử lại.                                                          |
+| **Luồng rẽ nhánh** | Không có dữ liệu trong bộ lọc: hiển thị báo cáo rỗng; tác vụ đang chạy: hiển thị trạng thái hiện tại.                                              |
+| **Luồng ngoại lệ** | Log hoặc báo cáo không tải được: thông báo lỗi và cho phép thử lại.                                                                                |
 
 ### 2.4. Ma trận Actor - Use Case
 
@@ -241,13 +241,13 @@ flowchart TD
 
 ### 2.5. Ma trận Ánh xạ User Stories sang Use Cases (Traceability Matrix)
 
-| User Story | Mô tả ngắn | Use Case liên quan |
-|---|---|---|
-| US01 | Chọn lĩnh vực/kho tài liệu | UC01 |
-| US02 | Hỏi đáp streaming và trích dẫn nguồn | UC02 |
-| US03 | Mở PDF và highlight nguồn | UC03 |
-| US04 | Chọn chế độ mục tiêu tra cứu | UC02 |
-| US05 | Quản lý lịch sử phiên hỏi đáp | UC05 |
-| US06 | Tải và ingestion tài liệu | UC04 |
-| US07 | Theo dõi chunking và embedding | UC06 |
-| US08 | Xem báo cáo câu hỏi độ tin cậy thấp | UC06 |
+| User Story | Mô tả ngắn                           | Use Case liên quan |
+| ---------- | ------------------------------------ | ------------------ |
+| US01       | Chọn lĩnh vực/kho tài liệu           | UC01               |
+| US02       | Hỏi đáp streaming và trích dẫn nguồn | UC02               |
+| US03       | Mở PDF và highlight nguồn            | UC03               |
+| US04       | Chọn chế độ mục tiêu tra cứu         | UC02               |
+| US05       | Quản lý lịch sử phiên hỏi đáp        | UC05               |
+| US06       | Tải và ingestion tài liệu            | UC04               |
+| US07       | Theo dõi chunking và embedding       | UC06               |
+| US08       | Xem báo cáo câu hỏi độ tin cậy thấp  | UC06               |

@@ -1,0 +1,28 @@
+benchmark: evaluation/datasets/benchmark.jsonl
+output_dir: evaluation/results
+runs_per_configuration: 1
+random_seed: 42
+retrieval:
+  dense_top_candidates: 20
+  final_top_k: 5
+  rerank_top_k: 5
+
+configurations:
+  - id: naive_rag
+    collection_family: flat
+    sparse: false
+    dense: true
+    hierarchical: false
+    rerank: false
+  - id: hybrid_rag
+    collection_family: hierarchical
+    sparse: true
+    dense: true
+    hierarchical: true
+    rerank: false
+  - id: vh_rag
+    collection_family: hierarchical
+    sparse: true
+    dense: true
+    hierarchical: true
+    rerank: true
