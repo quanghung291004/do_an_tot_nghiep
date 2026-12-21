@@ -26,12 +26,12 @@ class BM25Index:
 
     def build(self, chunks: list[dict[str, Any]]) -> None:
         self.chunks = [dict(chunk) for chunk in chunks]
-        self.tokenized_corpus = [tokenize_vietnamese(str(chunk.get("text", ""))) for chunk in self.chunks]
-        self._bm25 = BM25Okapi(self.tokenized_corpus)
+        self.tokenized_corpus = [
+            tokenize_vietnamese(str(chunk.get("text", ""))) for chunk in self.chunks
+        ]
+        self._bm25 = BM25Okapi(self.tokenized_corpus) if self.tokenized_corpus else None
 
     def save(self, filepath: Path) -> None:
-        if self._bm25 is None:
-            raise RuntimeError("Build the BM25 index before saving")
         filepath.parent.mkdir(parents=True, exist_ok=True)
         with filepath.open("wb") as handle:
             pickle.dump(
@@ -50,17 +50,21 @@ class BM25Index:
         index = cls()
         index.chunks = data["chunks"]
         index.tokenized_corpus = data["tokenized_corpus"]
-        index._bm25 = BM25Okapi(index.tokenized_corpus)
+        index._bm25 = (
+            BM25Okapi(index.tokenized_corpus) if index.tokenized_corpus else None
+        )
         return index
 
     def search(self, query: str, top_k: int = 10) -> list[dict[str, Any]]:
         if self._bm25 is None:
-            raise RuntimeError("Build or load the BM25 index before searching")
+            return []
         query_tokens = tokenize_vietnamese(query)
         if not query_tokens:
             return []
         scores = self._bm25.get_scores(query_tokens)
-        ranked_indexes = sorted(range(len(scores)), key=lambda index: scores[index], reverse=True)
+        ranked_indexes = sorted(
+            range(len(scores)), key=lambda index: scores[index], reverse=True
+        )
         results: list[dict[str, Any]] = []
         for rank, index in enumerate(ranked_indexes, start=1):
             score = float(scores[index])

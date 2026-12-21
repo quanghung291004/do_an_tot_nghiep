@@ -15,7 +15,7 @@ from app.retrieval.hybrid import HybridRetriever
 from app.retrieval.reranker import RerankerService
 from app.retrieval.sparse import BM25Index
 
-from .generator import RAGGenerator
+from .generator import RAGGenerator, REFUSAL_ANSWER
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 BACKEND_ROOT = PROJECT_ROOT / "backend"
@@ -44,6 +44,12 @@ class RAGPipeline:
         key = "COLLECTION_LAW" if domain == "phap_luat" else "COLLECTION_EDU"
         base = os.getenv(key, f"kb_{domain}")
         return f"{base}_hierarchical" if hierarchical else base
+
+    def invalidate_bm25(self, domain: str | None = None) -> None:
+        if domain is None:
+            self._bm25.clear()
+        else:
+            self._bm25.pop(domain, None)
 
     def _bm25_index(self, domain: str) -> BM25Index:
         if domain not in self._bm25:
@@ -201,6 +207,23 @@ class RAGPipeline:
         contexts, node_ids = self.materialize_contexts(
             retrieved, hierarchical=hierarchical
         )
+        refusal_threshold = float(os.getenv("RERANK_REFUSAL_THRESHOLD", "0.505"))
+        low_rerank_confidence = not retrieved or (
+            float(retrieved[0].get("rerank_score", 0.0)) < refusal_threshold
+        )
+        if rerank and low_rerank_confidence:
+            return {
+                "answer": REFUSAL_ANSWER,
+                "citations": [],
+                "refused": True,
+                "retrieved": retrieved,
+                "retrieved_ids": node_ids,
+                "retrieved_contexts": [
+                    str(item.get("full_text") or item.get("text", ""))
+                    for item in contexts
+                ],
+                "contexts": contexts,
+            }
         generated = (
             self.generator.generate(query, contexts)
             if self.generator

@@ -20,7 +20,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
 
 from app.db.sqlite_manager import SQLiteManager  # noqa: E402
-from app.generation.generator import RAGGenerator  # noqa: E402
+from app.generation.generator import RAGGenerator, REFUSAL_ANSWER  # noqa: E402
 from app.generation.pipeline import RAGPipeline  # noqa: E402
 from app.retrieval.embeddings import EmbeddingService  # noqa: E402
 
@@ -81,6 +81,12 @@ def main() -> int:
             print(f"\nAnswer:\n{result['answer']}")
             print(f"Refused: {result['refused']}")
             print(f"Citations: {result['citations']}")
+            if scenario == "unanswerable":
+                assert result["answer"] == REFUSAL_ANSWER
+                assert result["refused"] is True
+                assert result["citations"] == []
+            else:
+                assert result["refused"] is False
             if index < len(TEST_CASES) - 1:
                 time.sleep(3.0)
         return 0

@@ -14,7 +14,7 @@ llm_as_judge:
     - answer_relevancy
     - llm_context_precision_with_reference
     - context_recall
-  batch_size: 4
+  batch_size: 8
   provider_env_priority:
     - OPENAI_API_KEY
     - GEMINI_API_KEY

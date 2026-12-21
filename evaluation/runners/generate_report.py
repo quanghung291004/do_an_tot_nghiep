@@ -43,15 +43,23 @@ QUERY_TYPES = (
     "false_premise",
     "unanswerable",
 )
+CONFIG_ORDER = ("naive_rag", "hybrid_rag", "vh_rag")
+
+
+def ragas_score(container: dict[str, Any], key: str) -> float:
+    value = container.get(key)
+    return float("nan") if value is None else float(value)
 
 
 def load_metrics() -> list[dict[str, Any]]:
-    documents = []
-    for path in sorted(RESULTS_DIR.glob("metrics_*.json")):
-        documents.append(json.loads(path.read_text(encoding="utf-8")))
+    documents = [
+        json.loads(path.read_text(encoding="utf-8"))
+        for path in RESULTS_DIR.glob("metrics_*.json")
+    ]
     if not documents:
         raise ValueError(f"No metrics_*.json files found in {RESULTS_DIR}")
-    return documents
+    order = {config_id: index for index, config_id in enumerate(CONFIG_ORDER)}
+    return sorted(documents, key=lambda item: order.get(item["config_id"], len(order)))
 
 
 def overall_rows(documents: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -70,7 +78,7 @@ def overall_rows(documents: list[dict[str, Any]]) -> list[dict[str, Any]]:
                     key: float(generation.get(key, 0.0))
                     for key in ("rouge_l", "bertscore_f1")
                 },
-                **{key: float(ragas.get(key, 0.0)) for key in RAGAS_COLUMNS},
+                **{key: ragas_score(ragas, key) for key in RAGAS_COLUMNS},
             }
         )
     return rows
@@ -103,7 +111,7 @@ def query_type_rows(documents: list[dict[str, Any]]) -> list[dict[str, Any]]:
                     for key in ("rouge_l", "bertscore_f1")
                 }
             )
-            row.update({key: float(ragas_group.get(key, 0.0)) for key in RAGAS_COLUMNS})
+            row.update({key: ragas_score(ragas_group, key) for key in RAGAS_COLUMNS})
             rows.append(row)
     return rows
 
@@ -140,7 +148,9 @@ def grouped_bars(
 
 
 def generate_query_type_chart(frame: pd.DataFrame, output_path: Path) -> None:
-    configurations = sorted(frame["config_id"].unique())
+    configurations = [
+        config_id for config_id in CONFIG_ORDER if config_id in set(frame["config_id"])
+    ]
     width = 0.8 / len(configurations)
     positions = range(len(QUERY_TYPES))
     figure, axis = plt.subplots(figsize=(13, 6))
