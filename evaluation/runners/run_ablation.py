@@ -13,6 +13,7 @@ from typing import Any
 import yaml
 from dotenv import load_dotenv
 from langchain_community.embeddings import HuggingFaceEmbeddings
+from langchain_core.rate_limiters import InMemoryRateLimiter
 from langchain_google_genai import ChatGoogleGenerativeAI
 from qdrant_client import QdrantClient
 from ragas.embeddings import LangchainEmbeddingsWrapper
@@ -51,6 +52,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--delay-seconds", type=float, default=3.0)
     parser.add_argument("--skip-bertscore", action="store_true")
     parser.add_argument("--skip-ragas", action="store_true")
+    parser.add_argument(
+        "--rejudge-ragas",
+        action="store_true",
+        help="Rejudge existing predictions without rerunning retrieval or generation",
+    )
     return parser.parse_args()
 
 
@@ -94,17 +100,26 @@ def create_judge_objects() -> tuple[Any, Any]:
     if not api_key:
         raise ValueError("GEMINI_API_KEY is required unless --skip-ragas is used")
     llm = ChatGoogleGenerativeAI(
-        model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
+        model=os.getenv("GEMINI_JUDGE_MODEL", "gemini-3.1-flash-lite"),
         google_api_key=api_key,
         temperature=0,
-        max_retries=6,
+        max_retries=int(os.getenv("GEMINI_JUDGE_MAX_RETRIES", "1")),
+        timeout=float(os.getenv("GEMINI_JUDGE_TIMEOUT_SECONDS", "45")),
+        rate_limiter=InMemoryRateLimiter(
+            requests_per_second=float(os.getenv("GEMINI_JUDGE_RPS", "0.2")),
+            check_every_n_seconds=0.1,
+            max_bucket_size=1,
+        ),
     )
     embeddings = HuggingFaceEmbeddings(
         model_name="BAAI/bge-m3",
-        model_kwargs={"local_files_only": True},
-        encode_kwargs={"normalize_embeddings": True},
+        model_kwargs={"local_files_only": True, "device": "cpu"},
+        encode_kwargs={"normalize_embeddings": True, "batch_size": 4},
     )
-    return LangchainLLMWrapper(llm), LangchainEmbeddingsWrapper(embeddings)
+    return (
+        LangchainLLMWrapper(llm, bypass_n=True),
+        LangchainEmbeddingsWrapper(embeddings),
+    )
 
 
 def build_prediction(
@@ -161,6 +176,54 @@ def evaluate_predictions(
     return {"retrieval": retrieval, "generation": generation, "ragas": ragas_result}
 
 
+def rejudge_existing_predictions(
+    config_ids: list[str],
+    benchmark_ids: set[str] | None,
+) -> int:
+    print("Initializing Ragas judge...", flush=True)
+    llm, embeddings = create_judge_objects()
+    print("Ragas judge ready", flush=True)
+    for config_id in config_ids:
+        prediction_path = RESULTS_DIR / f"predictions_{config_id}.jsonl"
+        predictions = load_jsonl(prediction_path)
+        if benchmark_ids is not None:
+            predictions = [
+                row for row in predictions if str(row["id"]) in benchmark_ids
+            ]
+        if not predictions:
+            raise ValueError(f"No existing predictions found at {prediction_path}")
+
+        metrics_path = RESULTS_DIR / f"metrics_{config_id}.json"
+        if not metrics_path.exists():
+            raise ValueError(
+                f"Cannot preserve deterministic metrics: {metrics_path} missing"
+            )
+        metrics_document = json.loads(metrics_path.read_text(encoding="utf-8"))
+        cache_path = RESULTS_DIR / f"ragas_cache_{config_id}.jsonl"
+        print(
+            f"[{config_id}] rejudging {len(predictions)} existing predictions",
+            flush=True,
+        )
+        ragas_result = evaluate_ragas_batch(
+            predictions,
+            llm=llm,
+            embeddings=embeddings,
+            batch_size=int(os.getenv("RAGAS_BATCH_SIZE", "8")),
+            cache_path=cache_path,
+            resume=True,
+        )
+        metrics_document["metrics"]["ragas"] = ragas_result
+        metrics_path.write_text(
+            json.dumps(metrics_document, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        print(
+            f"[{config_id}] saved rejudged Ragas "
+            f"({ragas_result['failed_samples']} failed) to {metrics_path}"
+        )
+    return 0
+
+
 def main() -> int:
     args = parse_args()
     experiment_config = yaml.safe_load(EXPERIMENT_CONFIG.read_text(encoding="utf-8"))
@@ -170,6 +233,14 @@ def main() -> int:
         str(item["id"]): item for item in experiment_config["configurations"]
     }
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    if args.rejudge_ragas:
+        if args.skip_ragas:
+            raise ValueError("--rejudge-ragas cannot be combined with --skip-ragas")
+        benchmark_ids = (
+            None if args.limit is None else {str(row["id"]) for row in benchmark}
+        )
+        return rejudge_existing_predictions(args.configs, benchmark_ids)
 
     client = QdrantClient(
         host=os.getenv("QDRANT_HOST", "localhost"),

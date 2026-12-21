@@ -14,28 +14,34 @@ services:
       - QDRANT__SERVICE__ENABLE_CORS=true
       - QDRANT__SERVICE__GRPC_PORT=6334
 
-  # Cấu hình dự phòng cho Backend FastAPI (Phase 4)
-  # backend:
-  #   build: ./backend
-  #   container_name: vh_rag_backend
-  #   ports:
-  #     - "8000:8000"
-  #   depends_on:
-  #     - vectordb
-  #   environment:
-  #     - QDRANT_HOST=vectordb
-  #     - QDRANT_PORT=6333
-  #   volumes:
-  #     - ./backend:/app
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: ai_document_chatbot_backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    depends_on:
+      - vectordb
+    env_file:
+      - backend/.env
+    environment:
+      QDRANT_HOST: vectordb
+      QDRANT_PORT: 6333
+    volumes:
+      - ./backend/data:/app/backend/data
+      - ./data:/app/data
 
-  # Cấu hình dự phòng cho Frontend Next.js / Streamlit (Phase 4)
-  # frontend:
-  #   build: ./frontend
-  #   container_name: vh_rag_frontend
-  #   ports:
-  #     - "3000:3000"
-  #   depends_on:
-  #     - backend
+  frontend:
+    build:
+      context: ./frontend
+    container_name: ai_document_chatbot_frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
 
 volumes:
   qdrant_data:

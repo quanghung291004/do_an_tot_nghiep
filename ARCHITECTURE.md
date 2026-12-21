@@ -1,10 +1,10 @@
-# VH-RAG System Architecture
+# RAG System Architecture
 
-**VH-RAG (Vietnamese Hierarchical & Hybrid Retrieval-Augmented Generation)** là kiến trúc chatbot hỏi đáp tài liệu tiếng Việt đa miền, tập trung ban đầu vào hai miền **Pháp luật** và **Giáo dục**. Tài liệu này là cơ sở kỹ thuật để triển khai mã nguồn và là nội dung nền cho Chương 3 của luận văn.
+**“Xây dựng hệ thống AI Chatbot hỏi đáp tài liệu sử dụng công nghệ RAG”** là đề tài kiến trúc chatbot hỏi đáp tài liệu tiếng Việt đa miền, tập trung ban đầu vào hai miền **Pháp luật** và **Giáo dục**. Tài liệu này là cơ sở kỹ thuật để triển khai mã nguồn và là nội dung nền cho Chương 3 của luận văn.
 
 ## Mục lục
 
-- [VH-RAG System Architecture](#vh-rag-system-architecture)
+- [RAG System Architecture](#rag-system-architecture)
   - [Mục lục](#mục-lục)
   - [1. Tổng quan kiến trúc hệ thống](#1-tổng-quan-kiến-trúc-hệ-thống)
     - [1.1. Mục tiêu kiến trúc](#11-mục-tiêu-kiến-trúc)
@@ -13,7 +13,9 @@
   - [2. Thiết kế chi tiết 5 phân hệ cốt lõi](#2-thiết-kế-chi-tiết-5-phân-hệ-cốt-lõi)
     - [2.1. Ingestion và phân đoạn phân cấp (Hierarchical Parser)](#21-ingestion-và-phân-đoạn-phân-cấp-hierarchical-parser)
       - [Chiến lược Small-to-Big (Parent-Child)](#chiến-lược-small-to-big-parent-child)
-    - [2.2. Lưu trữ dữ liệu và cô lập vector](#22-lưu-trữ-dữ-liệu-và-cô-lập-vector)
+    - [2.2. Lưu trữ dữ liệu và cô lập vector (Dual-Storage Architecture)](#22-lưu-trữ-dữ-liệu-và-cô-lập-vector-dual-storage-architecture)
+      - [Quyết định kiến trúc lựa chọn Vector Database (ADR - Architectural Decision Record)](#quyết-định-kiến-trúc-lựa-chọn-vector-database-adr---architectural-decision-record)
+      - [Cấu hình phân lập miền (Vector Isolation) trong Qdrant](#cấu-hình-phân-lập-miền-vector-isolation-trong-qdrant)
     - [2.3. Tìm kiếm lai thích ứng (Adaptive Hybrid Search)](#23-tìm-kiếm-lai-thích-ứng-adaptive-hybrid-search)
     - [2.4. Tái xếp hạng và lọc nhiễu động (Re-ranking \& Dynamic Thresholding)](#24-tái-xếp-hạng-và-lọc-nhiễu-động-re-ranking--dynamic-thresholding)
     - [2.5. Sinh ngôn ngữ và kháng ảo giác (Generation \& Citation Engine)](#25-sinh-ngôn-ngữ-và-kháng-ảo-giác-generation--citation-engine)
@@ -39,7 +41,7 @@
 
 ### 1.1. Mục tiêu kiến trúc
 
-VH-RAG kết hợp **Hierarchical Chunking**, **Hybrid Search**, **Re-ranking** và **Grounded Generation**. Luồng xử lý được tách thành các tầng độc lập để có thể thay thế mô hình, vector database hoặc giao diện mà không làm thay đổi toàn bộ hệ thống.
+Hệ thống AI Chatbot hỏi đáp tài liệu sử dụng công nghệ RAG kết hợp **Hierarchical Chunking**, **Hybrid Search**, **Re-ranking** và **Grounded Generation**. Luồng xử lý được tách thành các tầng độc lập để có thể thay thế mô hình, vector database hoặc giao diện mà không làm thay đổi toàn bộ hệ thống.
 
 Kiến trúc hỗ trợ hai luồng chính:
 
@@ -68,7 +70,7 @@ flowchart TD
         API --- ROUTER
     end
 
-    subgraph L3["Tầng 3 - Core VH-RAG Engine"]
+    subgraph L3["Tầng 3 - Core RAG Engine"]
         ING[Hierarchical Ingestion]
         HYBRID[Adaptive Hybrid Search]
         RERANK[Re-ranking + Dynamic Threshold]
@@ -128,7 +130,7 @@ Mỗi node cấu trúc có `node_id`, `parent_id`, loại node, vị trí trang,
 
 ### 2.2. Lưu trữ dữ liệu và cô lập vector (Dual-Storage Architecture)
 
-Hệ thống VH-RAG sử dụng **Chiến lược Lưu trữ Kép (Dual-Storage Strategy)** để tối ưu hóa hiệu năng truy hồi và bảo đảm tính toàn vẹn dữ liệu:
+Hệ thống AI Chatbot hỏi đáp tài liệu sử dụng **Chiến lược Lưu trữ Kép (Dual-Storage Strategy)** để tối ưu hóa hiệu năng truy hồi và bảo đảm tính toàn vẹn dữ liệu:
 
 1. **Vector Search Engine (Qdrant)**: Chuyên trách lưu trữ Dense vectors (`multilingual-e5-large` / `bge-m3`), Sparse vectors (BM25 token weights) và phụ trách tìm kiếm lai (Hybrid Search) tích hợp RRF ở cấp độ engine.
 2. **Relational / State Database (SQLite / PostgreSQL)**: Quản lý phiên hội thoại (`conversations`, `messages`), metadata cây phân cấp tài liệu (Parent-Child mapping), nhật ký truy vấn và điểm số đánh giá thực nghiệm RAG Triad.
@@ -434,9 +436,8 @@ evaluation/
 │   ├── generation.py      # ROUGE-L, BERTScore
 │   └── ragas_metrics.py   # Faithfulness, relevance, precision, recall
 ├── runners/
-│   ├── naive_rag.py
-│   ├── hybrid_rag.py
-│   └── vhrag.py
+│   ├── run_ablation.py
+│   └── generate_report.py
 ├── reports/
 │   └── export_tables.py
 └── configs/
@@ -461,11 +462,11 @@ Ragas hoặc DeepEval được chạy với cùng benchmark, phiên bản dữ l
 
 ### 5.3. Ma trận Ablation Study
 
-| Cấu hình   | Chunking                  | Sparse | Dense | Re-ranking | Grounding   | Mục đích                   |
-| ---------- | ------------------------- | ------ | ----- | ---------- | ----------- | -------------------------- |
-| Naive RAG  | Recursive flat            | Không  | Có    | Không      | Cơ bản      | Baseline                   |
-| Hybrid RAG | Recursive flat            | BM25   | Có    | Không      | Cơ bản      | Đo tác động Hybrid Search  |
-| VH-RAG     | Hierarchical parent-child | BM25   | Có    | Có         | Nghiêm ngặt | Đánh giá kiến trúc đề xuất |
+| Cấu hình    | Chunking                  | Sparse | Dense | Re-ranking | Grounding   | Mục đích                   |
+| ----------- | ------------------------- | ------ | ----- | ---------- | ----------- | -------------------------- |
+| Naive RAG   | Recursive flat            | Không  | Có    | Không      | Cơ bản      | Baseline                   |
+| Hybrid RAG  | Recursive flat            | BM25   | Có    | Không      | Cơ bản      | Đo tác động Hybrid Search  |
+| RAG đề xuất | Hierarchical parent-child | BM25   | Có    | Có         | Nghiêm ngặt | Đánh giá kiến trúc đề xuất |
 
 Mỗi cấu hình chạy trên cùng tập câu hỏi thuộc Pháp luật và Giáo dục. Báo cáo cần tách kết quả theo domain, loại intent và độ dài câu hỏi để tránh che khuất khác biệt giữa các nhóm dữ liệu.
 
@@ -499,7 +500,7 @@ SQLite phù hợp cho prototype một máy; PostgreSQL được dùng khi cần 
 ### 6.2. Cấu trúc cây mã nguồn chuẩn hóa
 
 ```text
-VH-RAG/
+AI-Document-Chatbot/
 ├── ARCHITECTURE.md
 ├── ROADMAP.md
 ├── docs/
