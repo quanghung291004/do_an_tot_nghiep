@@ -56,9 +56,22 @@ async function json<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const getHealth = () => json<Health>('/api/health')
-export const getDocuments = (domain?: Domain) => json<DocumentSummary[]>(`/api/documents${domain ? `?domain=${domain}` : ''}`)
-export const getSessions = () => json<SessionSummary[]>('/api/sessions')
-export const getMessages = (id: string) => json<ChatMessage[]>(`/api/sessions/${id}/messages`)
+export const getDocuments = (domain?: Domain) =>
+  json<DocumentSummary[]>(`/api/documents${domain ? `?domain=${domain}` : ''}`, {
+    headers: authHeaders(),
+  })
+export const getTrashDocuments = (domain?: Domain) =>
+  json<DocumentSummary[]>(`/api/documents/trash${domain ? `?domain=${domain}` : ''}`, {
+    headers: authHeaders(),
+  })
+export const getLabels = () => json<string[]>('/api/labels')
+export const getSessions = () => json<SessionSummary[]>('/api/sessions', { headers: authHeaders() })
+export const getMessages = (id: string) =>
+  json<ChatMessage[]>(`/api/sessions/${id}/messages`, { headers: authHeaders() })
+
+export async function logoutApi() {
+  await fetch(`${API}/api/auth/logout`, { method: 'POST' }).catch(() => undefined)
+}
 
 export async function login(username: string, password: string) {
   return json<LoginResponse>('/api/auth/login', {
@@ -106,8 +119,71 @@ export const markActivitiesRead = () =>
   })
 
 export async function deleteSession(id: string) {
-  const response = await fetch(`${API}/api/sessions/${id}`, { method: 'DELETE' })
+  const response = await fetch(`${API}/api/sessions/${id}`, {
+    method: 'DELETE',
+    headers: authHeaders(),
+  })
   if (!response.ok) throw new Error('Không thể xóa phiên trò chuyện')
+}
+
+export const getMembers = () =>
+  json<UserSummary[]>('/api/manage/members', { headers: authHeaders() })
+
+export const createMember = (payload: {
+  username: string
+  display_name: string
+  password: string
+  labels: string[]
+}) =>
+  json<UserSummary>('/api/manage/members', {
+    method: 'POST',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(payload),
+  })
+
+export const updateMemberLabels = (id: string, labels: string[]) =>
+  json<UserSummary>(`/api/manage/members/${encodeURIComponent(id)}/labels`, {
+    method: 'PATCH',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ labels }),
+  })
+
+export const updateMemberStatus = (id: string, is_active: boolean) =>
+  json<UserSummary>(`/api/manage/members/${encodeURIComponent(id)}/status`, {
+    method: 'PATCH',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ is_active }),
+  })
+
+export async function deleteMember(id: string) {
+  const response = await fetch(`${API}/api/manage/members/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: authHeaders(),
+  })
+  if (!response.ok) throw new Error(await parseError(response, 'Không thể xóa tài khoản member'))
+}
+
+export async function restoreDocument(id: string) {
+  return json<DocumentSummary>(`/api/documents/${encodeURIComponent(id)}/restore`, {
+    method: 'POST',
+    headers: authHeaders(),
+  })
+}
+
+export async function permanentDeleteDocument(id: string) {
+  const response = await fetch(`${API}/api/documents/${encodeURIComponent(id)}/permanent`, {
+    method: 'DELETE',
+    headers: authHeaders(),
+  })
+  if (!response.ok) throw new Error(await parseError(response, 'Không thể xóa vĩnh viễn tài liệu'))
+}
+
+export async function updateDocumentLabels(id: string, labels: string[]) {
+  return json<DocumentSummary>(`/api/documents/${encodeURIComponent(id)}/labels`, {
+    method: 'PATCH',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ labels }),
+  })
 }
 
 export async function deleteDocument(id: string) {
@@ -135,10 +211,11 @@ export async function replaceDocumentFile(id: string, file: File) {
   )
 }
 
-export async function uploadDocument(file: File, domain: Domain) {
+export async function uploadDocument(file: File, domain: Domain, accessLabels: string[] = ['All']) {
   const body = new FormData()
   body.append('file', file)
   body.append('domain', domain)
+  body.append('access_labels', JSON.stringify(accessLabels))
   return json<{ document_id: string; status: string }>('/api/documents/upload', {
     method: 'POST',
     body,
@@ -153,11 +230,13 @@ export async function streamChat(
   onToken: (token: string) => void,
   onMeta: (id: string) => void,
   onDone: (citations: Citation[], refused: boolean, messageId: string) => void,
+  signal?: AbortSignal,
 ) {
   const response = await fetch(`${API}/api/chat/stream`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify({ query, domain, session_id: sessionId }),
+    signal,
   })
   if (!response.ok || !response.body) throw new Error('Không thể kết nối trợ lý')
 
@@ -186,4 +265,19 @@ export async function streamChat(
 export const sourceUrl = (documentId: string, page?: number | null, search?: string | null) => {
   const fragments = [page ? `page=${page}` : '', search ? `search=${encodeURIComponent(search)}` : ''].filter(Boolean)
   return `${API}/api/documents/${encodeURIComponent(documentId)}/source${fragments.length ? `#${fragments.join('&')}` : ''}`
+}
+
+export const highlightUrl = (
+  documentId: string,
+  page?: number | null,
+  query?: string | null,
+  title?: string | null,
+  nodeId?: string | null,
+) => {
+  const searchParams = new URLSearchParams()
+  if (page) searchParams.set('page', String(page))
+  if (query) searchParams.set('q', query)
+  if (title) searchParams.set('title', title)
+  if (nodeId) searchParams.set('node_id', nodeId)
+  return `${API}/api/documents/${encodeURIComponent(documentId)}/highlight?${searchParams.toString()}`
 }

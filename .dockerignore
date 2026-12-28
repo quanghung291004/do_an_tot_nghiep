@@ -1,9 +1,15 @@
 .git
 .venv
+.venv*
 backend/.venv
-backend/.venv312
+backend/.venv*
+backend/*.zip
+backend/data/*.db
 frontend/node_modules
 frontend/dist
+evaluation
+docs
+*.png
 __pycache__
 .pytest_cache
 .qdrant

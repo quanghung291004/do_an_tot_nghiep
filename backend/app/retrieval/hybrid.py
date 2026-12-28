@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from qdrant_client import QdrantClient
+from qdrant_client.models import FieldCondition, Filter, MatchAny
 
 from .embeddings import EmbeddingService
 from .sparse import BM25Index
@@ -27,11 +28,32 @@ class HybridRetriever:
         self.collection_name = collection_name
         self.rrf_k = rrf_k
 
-    def dense_search(self, query: str, top_k: int = 20) -> list[dict[str, Any]]:
+    def dense_search(
+        self,
+        query: str,
+        top_k: int = 20,
+        *,
+        allowed_doc_ids: set[str] | None = None,
+    ) -> list[dict[str, Any]]:
+        if allowed_doc_ids is not None and not allowed_doc_ids:
+            return []
         vector = self.embedder.embed_query(query)
+        query_filter = (
+            Filter(
+                must=[
+                    FieldCondition(
+                        key="document_id",
+                        match=MatchAny(any=sorted(allowed_doc_ids)),
+                    )
+                ]
+            )
+            if allowed_doc_ids is not None
+            else None
+        )
         points = self.client.search(
             collection_name=self.collection_name,
             query_vector=vector,
+            query_filter=query_filter,
             limit=top_k,
             with_payload=True,
         )
@@ -42,6 +64,8 @@ class HybridRetriever:
                 {
                     "chunk_id": payload.get("chunk_id", str(point.id)),
                     "parent_id": payload.get("parent_id"),
+                    "document_id": payload.get("document_id"),
+                    "domain": payload.get("domain"),
                     "text": payload.get("text", ""),
                     "page_number": payload.get("page_number"),
                     "dense_rank": rank,
@@ -50,12 +74,31 @@ class HybridRetriever:
             )
         return results
 
-    def sparse_search(self, query: str, top_k: int = 20) -> list[dict[str, Any]]:
-        return self.bm25_index.search(query, top_k=top_k)
+    def sparse_search(
+        self,
+        query: str,
+        top_k: int = 20,
+        *,
+        allowed_doc_ids: set[str] | None = None,
+    ) -> list[dict[str, Any]]:
+        return self.bm25_index.search(
+            query, top_k=top_k, allowed_doc_ids=allowed_doc_ids
+        )
 
-    def retrieve(self, query: str, top_k: int = 5, top_candidates: int = 20) -> list[dict[str, Any]]:
-        dense_results = self.dense_search(query, top_candidates)
-        sparse_results = self.sparse_search(query, top_candidates)
+    def retrieve(
+        self,
+        query: str,
+        top_k: int = 5,
+        top_candidates: int = 20,
+        *,
+        allowed_doc_ids: set[str] | None = None,
+    ) -> list[dict[str, Any]]:
+        dense_results = self.dense_search(
+            query, top_candidates, allowed_doc_ids=allowed_doc_ids
+        )
+        sparse_results = self.sparse_search(
+            query, top_candidates, allowed_doc_ids=allowed_doc_ids
+        )
         by_chunk: dict[str, dict[str, Any]] = {}
 
         for result in dense_results:

@@ -29,9 +29,13 @@ services:
     environment:
       QDRANT_HOST: vectordb
       QDRANT_PORT: 6333
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./backend/data:/app/backend/data
       - ./data:/app/data
+      - hf_cache:/root/.cache/huggingface
 
   frontend:
     build:
@@ -46,3 +50,5 @@ services:
 volumes:
   qdrant_data:
     name: vh_rag_qdrant_data
+  hf_cache:
+    name: vh_rag_hf_cache

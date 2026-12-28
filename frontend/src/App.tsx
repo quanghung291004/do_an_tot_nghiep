@@ -15,6 +15,7 @@ import {
   Scale,
   Send,
   ShieldCheck,
+  Square,
   Trash2,
   Upload,
   X,
@@ -28,6 +29,8 @@ import {
   getMessages,
   getSessions,
   getStoredToken,
+  highlightUrl,
+  logoutApi,
   setStoredToken,
   sourceUrl,
   streamChat,
@@ -64,12 +67,25 @@ function App() {
   const [uploadOpen, setUploadOpen] = useState(false)
   const [activeDocument, setActiveDocument] = useState<{ id: string; name: string; page: number | null } | null>(null)
   const [activeCitation, setActiveCitation] = useState<Citation | null>(null)
+  const [sourceMode, setSourceMode] = useState<'highlight' | 'pdf'>('highlight')
+  const [highlightZoom, setHighlightZoom] = useState<number>(100)
   const [health, setHealth] = useState<'online' | 'offline' | 'checking'>('checking')
   const [notice, setNotice] = useState<string | null>(null)
   const [view, setView] = useState<'chat' | 'manage'>('chat')
   const [user, setUser] = useState<UserSummary | null>(null)
   const [unreadActivities, setUnreadActivities] = useState(0)
   const endRef = useRef<HTMLDivElement>(null)
+  const abortRef = useRef<AbortController | null>(null)
+  const activeRequestRef = useRef(0)
+
+  const cancelActiveStream = () => {
+    activeRequestRef.current += 1
+    if (abortRef.current) {
+      abortRef.current.abort()
+      abortRef.current = null
+    }
+    setLoading(false)
+  }
 
   const refreshData = async () => {
     const [nextDocuments, nextSessions] = await Promise.all([getDocuments(), getSessions()])
@@ -101,6 +117,7 @@ function App() {
   }, [documents])
 
   const startNewChat = () => {
+    cancelActiveStream()
     setSessionId(null)
     setMessages([])
     setQuery('')
@@ -109,17 +126,45 @@ function App() {
   }
 
   const openSession = async (session: SessionSummary) => {
+    cancelActiveStream()
+    const requestToken = activeRequestRef.current
     try {
       setLoading(true)
-      setMessages(await getMessages(session.id))
+      const loadedMessages = await getMessages(session.id)
+      if (activeRequestRef.current !== requestToken) return
+      setMessages(loadedMessages)
       setSessionId(session.id)
       setDomain(session.domain)
       setSidebarOpen(false)
     } catch (error) {
+      if (activeRequestRef.current !== requestToken) return
       setNotice(error instanceof Error ? error.message : 'Không thể tải hội thoại')
     } finally {
-      setLoading(false)
+      if (activeRequestRef.current === requestToken) setLoading(false)
     }
+  }
+
+  const renderCitedText = (content: string, citations: Citation[]) => {
+    if (!citations.length) return content
+    const parts = content.split(/(\[\d+\])/g)
+    return parts.map((part, idx) => {
+      const match = part.match(/^\[(\d+)\]$/)
+      if (!match) return <span key={idx}>{part}</span>
+      const citationIndex = Number(match[1]) - 1
+      const citation = citations[citationIndex]
+      if (!citation) return <span key={idx}>{part}</span>
+      return (
+        <button
+          key={idx}
+          type="button"
+          className="inline-cite"
+          onClick={() => openCitation(citation)}
+          title={`${citation.filename ?? 'Tài liệu'} · ${citation.title ?? ''} (tr.${citation.page_start ?? '—'})`.trim()}
+        >
+          {part}
+        </button>
+      )
+    })
   }
 
   const openCitation = (citation: Citation) => {
@@ -130,6 +175,7 @@ function App() {
       name: citation.filename ?? 'Tài liệu nguồn',
       page: citation.page_start,
     })
+    setSourceMode('highlight')
   }
 
   const submit = async (event?: FormEvent, value?: string) => {
@@ -138,6 +184,11 @@ function App() {
     if (!text || loading) return
     const now = new Date().toISOString()
     const temporaryId = `assistant-${Date.now()}`
+    const controller = new AbortController()
+    abortRef.current = controller
+    const requestId = ++activeRequestRef.current
+    const isStale = () => activeRequestRef.current !== requestId
+
     setQuery('')
     setLoading(true)
     setMessages((current) => [
@@ -151,21 +202,33 @@ function App() {
         text,
         domain,
         sessionId,
-        (token) => setMessages((current) => current.map((message) => message.id === temporaryId ? { ...message, content: message.content + token } : message)),
-        (id) => setSessionId(id),
+        (token) => {
+          if (isStale()) return
+          setMessages((current) => current.map((message) => message.id === temporaryId ? { ...message, content: message.content + token } : message))
+        },
+        (id) => {
+          if (isStale()) return
+          setSessionId(id)
+        },
         (citations, refused, messageId) => {
+          if (isStale()) return
           setMessages((current) => current.map((message) => message.id === temporaryId ? { ...message, id: messageId, citations, refused } : message))
           if (!refused && citations.length > 0 && window.innerWidth >= 960) {
             openCitation(citations[0])
           }
           void refreshData().catch(() => undefined)
         },
+        controller.signal,
       )
     } catch (error) {
+      if (isStale() || (error instanceof DOMException && error.name === 'AbortError')) return
       const message = error instanceof Error ? error.message : 'Không thể nhận câu trả lời'
       setMessages((current) => current.map((item) => item.id === temporaryId ? { ...item, content: `Hệ thống chưa thể trả lời: ${message}`, refused: true } : item))
     } finally {
-      setLoading(false)
+      if (!isStale()) {
+        abortRef.current = null
+        setLoading(false)
+      }
     }
   }
 
@@ -185,13 +248,16 @@ function App() {
 
   const filteredDocuments = documents.filter((item) => item.domain === domain)
   const DomainIcon = domainMeta[domain].Icon
+  const canManage = user?.role === 'admin' || user?.role === 'staff'
 
   const handleLogout = () => {
+    void logoutApi()
     setStoredToken(null)
     setUser(null)
     setUnreadActivities(0)
     setView('chat')
-    setNotice('Đã đăng xuất khỏi tài khoản quản trị.')
+    setNotice('Đã đăng xuất.')
+    void refreshData().catch(() => undefined)
   }
 
   if (view === 'manage') {
@@ -202,7 +268,13 @@ function App() {
           documents={documents}
           onAuthenticated={(loggedInUser) => {
             setUser(loggedInUser)
-            setNotice(`Xin chào ${loggedInUser.display_name} (${loggedInUser.role === 'admin' ? 'Admin' : 'Staff'})`)
+            void refreshData().catch(() => undefined)
+            if (loggedInUser.role === 'member') {
+              setView('chat')
+              setNotice(`Xin chào ${loggedInUser.display_name} (Member · Nhãn: ${loggedInUser.labels.join(', ') || 'chưa gán'})`)
+            } else {
+              setNotice(`Xin chào ${loggedInUser.display_name} (${loggedInUser.role === 'admin' ? 'Admin' : 'Staff'})`)
+            }
           }}
           onLogout={handleLogout}
           onBackToChat={() => setView('chat')}
@@ -246,19 +318,19 @@ function App() {
         </nav>
 
         <div className="sidebar-documents">
-          <div className="section-label"><span>Tài liệu · {filteredDocuments.length}</span>{user && <button onClick={() => setUploadOpen(true)} aria-label="Tải tài liệu"><Upload size={14} /></button>}</div>
+          <div className="section-label"><span>Tài liệu · {filteredDocuments.length}</span>{canManage && <button onClick={() => setUploadOpen(true)} aria-label="Tải tài liệu"><Upload size={14} /></button>}</div>
           <div className="document-list">
             {filteredDocuments.map((document) => (
               <div className="sidebar-document" key={document.id}>
                 <FileText size={17} />
-                <button onClick={() => setActiveDocument({ id: document.id, name: document.filename, page: 1 })} title={document.filename}>
+                <button onClick={() => { setActiveCitation(null); setSourceMode('pdf'); setActiveDocument({ id: document.id, name: document.filename, page: 1 }) }} title={document.filename}>
                   <span>{document.filename}</span>
                   <small>{document.status === 'ready' ? `${document.total_pages} trang` : document.status === 'processing' ? 'Đang lập chỉ mục' : 'Lập chỉ mục lỗi'}</small>
                 </button>
-                {user && <button className="row-action" onClick={() => void removeDocument(document)} aria-label="Xóa tài liệu"><Trash2 size={13} /></button>}
+                {canManage && <button className="row-action" onClick={() => void removeDocument(document)} aria-label="Xóa tài liệu"><Trash2 size={13} /></button>}
               </div>
             ))}
-            {filteredDocuments.length === 0 && <p className="muted-empty">Chưa có tài liệu trong miền này.</p>}
+            {filteredDocuments.length === 0 && <p className="muted-empty">Chưa có tài liệu được cấp quyền trong miền này.</p>}
           </div>
         </div>
 
@@ -285,11 +357,18 @@ function App() {
                 return <button key={key} className={key === domain ? 'active' : ''} onClick={() => { setDomain(key); startNewChat() }}><MetaIcon size={16} />{domainMeta[key].short}</button>
               })}
             </div>
-            <button className="upload-button" onClick={() => setView('manage')}>
-              <ShieldCheck size={17} />
-              {user ? `Quản lý (${user.role === 'admin' ? 'Admin' : 'Staff'})` : 'Quản lý file'}
-              {user?.role === 'admin' && unreadActivities > 0 && <span className="tab-badge">{unreadActivities}</span>}
-            </button>
+            {user?.role === 'member' ? (
+              <button className="upload-button" onClick={handleLogout} title={`Nhãn của bạn: ${user.labels.join(', ') || 'chưa gán'}`}>
+                <ShieldCheck size={17} />
+                {user.display_name} · Đăng xuất
+              </button>
+            ) : (
+              <button className="upload-button" onClick={() => setView('manage')}>
+                <ShieldCheck size={17} />
+                {user ? `Quản lý (${user.role === 'admin' ? 'Admin' : 'Staff'})` : 'Đăng nhập'}
+                {user?.role === 'admin' && unreadActivities > 0 && <span className="tab-badge">{unreadActivities}</span>}
+              </button>
+            )}
           </div>
         </header>
 
@@ -317,7 +396,9 @@ function App() {
                       <div className="message-body">
                         <div className="message-label">{message.role === 'assistant' ? 'Trợ lý tài liệu' : 'Bạn'}{message.refused && <span className="refusal-label"><AlertCircle size={12} />Thiếu bằng chứng</span>}</div>
                         <div className={`message-content ${loading && !message.content ? 'typing' : ''}`}>
-                          {message.content || <><i /><i /><i /></>}
+                          {message.content
+                            ? (message.role === 'assistant' ? renderCitedText(message.content, message.citations) : message.content)
+                            : <><i /><i /><i /></>}
                         </div>
                         {message.citations.length > 0 && (
                           <div className="citation-row">
@@ -363,9 +444,21 @@ function App() {
                 />
                 <div className="composer-bottom">
                   <span><span className="tiny-status" />Chỉ dùng tài liệu đã lập chỉ mục</span>
-                  <button type="submit" className="send-button" disabled={!query.trim() || loading} aria-label="Gửi câu hỏi">
-                    {loading ? <LoaderCircle size={18} className="spin" /> : <Send size={18} />}
-                  </button>
+                  {loading ? (
+                    <button
+                      type="button"
+                      className="send-button"
+                      onClick={cancelActiveStream}
+                      aria-label="Dừng trả lời"
+                      title="Dừng trả lời"
+                    >
+                      <Square size={16} />
+                    </button>
+                  ) : (
+                    <button type="submit" className="send-button" disabled={!query.trim()} aria-label="Gửi câu hỏi">
+                      <Send size={18} />
+                    </button>
+                  )}
                 </div>
               </form>
               <p className="composer-hint">Enter để gửi · Shift + Enter để xuống dòng</p>
@@ -383,9 +476,63 @@ function App() {
                   <span>Đang mở từ trích dẫn</span>
                   <strong>{activeCitation.title ?? 'Phần tài liệu liên quan'}</strong>
                   <small>Trang {activeCitation.page_start ?? '—'}{activeCitation.page_end && activeCitation.page_end !== activeCitation.page_start ? `–${activeCitation.page_end}` : ''}</small>
+                  <div className="source-mode-toggle">
+                    <button
+                      type="button"
+                      className={sourceMode === 'highlight' ? 'active' : ''}
+                      onClick={() => setSourceMode('highlight')}
+                    >
+                      Đánh dấu đoạn trích
+                    </button>
+                    <button
+                      type="button"
+                      className={sourceMode === 'pdf' ? 'active' : ''}
+                      onClick={() => setSourceMode('pdf')}
+                    >
+                      Toàn bộ PDF
+                    </button>
+                    {sourceMode === 'highlight' && (
+                      <div className="zoom-controls" aria-label="Thu phóng trang PDF">
+                        <button type="button" onClick={() => setHighlightZoom((z) => Math.max(80, z - 20))} title="Thu nhỏ">−</button>
+                        <span>{highlightZoom}%</span>
+                        <button type="button" onClick={() => setHighlightZoom((z) => Math.min(240, z + 20))} title="Phóng to">+</button>
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
-              <iframe key={`${activeDocument.id}-${activeDocument.page}-${activeCitation?.title ?? ''}`} title={`Xem ${activeDocument.name}`} src={sourceUrl(activeDocument.id, activeDocument.page, activeCitation?.title)} />
+              {sourceMode === 'highlight' && activeCitation ? (
+                <div className="highlight-scroll">
+                  {(() => {
+                    const startPage = Math.max(1, activeCitation.page_start ?? activeDocument.page ?? 1)
+                    const endPage = Math.min(startPage + 4, Math.max(startPage, activeCitation.page_end ?? startPage))
+                    const pages = Array.from({ length: endPage - startPage + 1 }, (_, i) => startPage + i)
+                    return pages.map((pageNum) => (
+                      <div key={`hl-wrap-${activeDocument.id}-${pageNum}-${activeCitation.node_id ?? ''}`} style={{ width: '100%' }}>
+                        {pages.length > 1 && (
+                          <div style={{ fontSize: '12px', color: '#64748b', margin: '4px 0 6px', fontWeight: 600 }}>
+                            Trang {pageNum}
+                          </div>
+                        )}
+                        <img
+                          className="highlight-page-img"
+                          style={{ width: `${highlightZoom}%` }}
+                          alt={`Trang ${pageNum} có đánh dấu trích dẫn`}
+                          src={highlightUrl(
+                            activeDocument.id,
+                            pageNum,
+                            activeCitation.snippet || activeCitation.title || '',
+                            activeCitation.title,
+                            activeCitation.node_id,
+                          )}
+                        />
+                      </div>
+                    ))
+                  })()}
+                </div>
+              ) : (
+                <iframe key={`${activeDocument.id}-${activeDocument.page}-${activeCitation?.title ?? ''}`} title={`Xem ${activeDocument.name}`} src={sourceUrl(activeDocument.id, activeDocument.page, activeCitation?.title)} />
+              )}
             </aside>
           )}
         </div>

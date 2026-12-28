@@ -107,6 +107,35 @@ def _build_record(
     }
 
 
+def _refresh_async_client(llm: Any) -> None:
+    """Reset ChatOpenAI's cached AsyncOpenAI client to avoid 'Event loop is closed' across Ragas runs."""
+    inner = getattr(llm, "langchain_llm", None)
+    if inner is None or not hasattr(inner, "root_async_client"):
+        return
+    try:
+        import openai
+
+        api_key = getattr(inner, "openai_api_key", None)
+        if hasattr(api_key, "get_secret_value"):
+            api_key = api_key.get_secret_value()
+        base_url = getattr(inner, "openai_api_base", None)
+        timeout = getattr(inner, "request_timeout", None)
+        max_retries = getattr(inner, "max_retries", 1)
+        client_kwargs: dict[str, Any] = {
+            "api_key": api_key or "ollama",
+            "max_retries": max_retries if max_retries is not None else 1,
+        }
+        if base_url:
+            client_kwargs["base_url"] = base_url
+        if timeout is not None:
+            client_kwargs["timeout"] = timeout
+        new_root = openai.AsyncOpenAI(**client_kwargs)
+        inner.root_async_client = new_root
+        inner.async_client = new_root.chat.completions
+    except Exception:
+        pass
+
+
 def _evaluate_missing_metrics(
     prediction: dict[str, Any],
     existing: dict[str, Any] | None,
@@ -129,6 +158,7 @@ def _evaluate_missing_metrics(
     metric_objects = _make_metrics()
     errors: list[str] = []
     delay = float(os.getenv("RAGAS_RETRY_DELAY_SECONDS", "2.0"))
+    max_workers = max(1, int(os.getenv("RAGAS_MAX_WORKERS", "4")))
     dataset = build_dataset([prediction])
 
     for attempt in range(1, max_attempts + 1):
@@ -141,6 +171,7 @@ def _evaluate_missing_metrics(
             f"[ragas] retry {prediction['id']} metrics={still_missing} attempt {attempt}",
             flush=True,
         )
+        _refresh_async_client(llm)
         try:
             result = evaluate(
                 dataset=dataset,
@@ -154,7 +185,7 @@ def _evaluate_missing_metrics(
                     timeout=int(os.getenv("RAGAS_TASK_TIMEOUT_SECONDS", "60")),
                     max_retries=int(os.getenv("RAGAS_TASK_MAX_RETRIES", "1")),
                     max_wait=int(os.getenv("RAGAS_TASK_MAX_WAIT_SECONDS", "15")),
-                    max_workers=min(4, len(still_missing)),
+                    max_workers=min(max_workers, len(still_missing)),
                 ),
             )
             row = result.to_pandas().iloc[0].to_dict()
@@ -183,6 +214,7 @@ def _evaluate_mini_batch(
     metric_objects = list(_make_metrics().values())
     rows_by_index: list[dict[str, Any]] = [{} for _ in batch]
     batch_error: str | None = None
+    _refresh_async_client(llm)
     try:
         result = evaluate(
             dataset=build_dataset(batch),
@@ -221,13 +253,15 @@ def _evaluate_mini_batch(
             str(prediction["id"]), scores, attempts_by_metric, errors
         )
         if not record["complete"]:
-            record = _evaluate_missing_metrics(
-                prediction,
-                record,
-                llm=llm,
-                embeddings=embeddings,
-                max_attempts=2,
-            )
+            max_retry = max(0, int(os.getenv("RAGAS_MAX_RETRY_ATTEMPTS", "2")))
+            if max_retry > 0:
+                record = _evaluate_missing_metrics(
+                    prediction,
+                    record,
+                    llm=llm,
+                    embeddings=embeddings,
+                    max_attempts=max_retry,
+                )
         records.append(record)
     return records
 
@@ -279,12 +313,15 @@ def evaluate_ragas_batch(
 
     for prediction in pending_retry:
         sample_id = str(prediction["id"])
+        max_retry = max(0, int(os.getenv("RAGAS_MAX_RETRY_ATTEMPTS", "2")))
+        if max_retry == 0:
+            continue
         updated = _evaluate_missing_metrics(
             prediction,
             cached.get(sample_id),
             llm=llm,
             embeddings=embeddings,
-            max_attempts=2,
+            max_attempts=max_retry,
         )
         _append_cache(cache_path, updated)
         cached[sample_id] = updated

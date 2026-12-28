@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from threading import Lock
 from uuid import NAMESPACE_URL, uuid5
 
 from qdrant_client import QdrantClient
@@ -26,6 +27,8 @@ BM25_ROOT = PROJECT_ROOT / "backend" / "data" / "bm25_indices"
 
 
 class DocumentService:
+    _bm25_lock = Lock()
+
     def __init__(self, client: QdrantClient, db: SQLiteManager) -> None:
         self.client = client
         self.db = db
@@ -36,7 +39,12 @@ class DocumentService:
         return f"{os.getenv(key, f'kb_{domain}')}_hierarchical"
 
     def save_upload(
-        self, filename: str, domain: str, content: bytes
+        self,
+        filename: str,
+        domain: str,
+        content: bytes,
+        *,
+        access_labels: list[str] | None = None,
     ) -> tuple[str, Path]:
         safe_name = Path(filename).name.strip()
         if not safe_name or not safe_name.lower().endswith(".pdf"):
@@ -45,19 +53,33 @@ class DocumentService:
         destination = UPLOAD_ROOT / domain / safe_name
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes(content)
-        self.db.upsert_document(document_id, safe_name, domain, 0)
+        self.db.upsert_document(
+            document_id, safe_name, domain, 0, access_labels=access_labels
+        )
         self.db.update_document_status(
             document_id, "processing", file_path=str(destination)
         )
         return document_id, destination
 
-    def index_document(self, document_id: str, domain: str, file_path: Path) -> None:
+    def index_document(
+        self,
+        document_id: str,
+        domain: str,
+        file_path: Path,
+        *,
+        access_labels: list[str] | None = None,
+    ) -> None:
         try:
             pages = parse_pdf(file_path, domain)
             parents, children = HierarchicalParser().parse_document(pages)
-            self.db.delete_document(document_id)
+            # Only replace parsed nodes so document metadata, access labels, and trash state are preserved.
+            self.db.delete_document_nodes(document_id)
             self.db.upsert_document(
-                document_id, file_path.name, domain, pages[0].total_pages
+                document_id,
+                file_path.name,
+                domain,
+                pages[0].total_pages,
+                access_labels=access_labels,
             )
             self.db.update_document_status(
                 document_id, "processing", file_path=str(file_path)
@@ -149,16 +171,17 @@ class DocumentService:
     def _rebuild_bm25(
         self, domain: str, document_id: str, children: list[object]
     ) -> None:
-        path = BM25_ROOT / f"{domain}.pkl"
-        chunks: list[dict[str, object]] = []
-        if path.exists():
-            current = BM25Index.load(path)
-            chunks = [
-                chunk
-                for chunk in current.chunks
-                if chunk.get("document_id") != document_id
-            ]
-        chunks.extend(child.to_payload() for child in children)  # type: ignore[attr-defined]
-        index = BM25Index()
-        index.build(chunks)
-        index.save(path)
+        with self._bm25_lock:
+            path = BM25_ROOT / f"{domain}.pkl"
+            chunks: list[dict[str, object]] = []
+            if path.exists():
+                current = BM25Index.load(path)
+                chunks = [
+                    chunk
+                    for chunk in current.chunks
+                    if chunk.get("document_id") != document_id
+                ]
+            chunks.extend(child.to_payload() for child in children)  # type: ignore[attr-defined]
+            index = BM25Index()
+            index.build(chunks)
+            index.save(path)

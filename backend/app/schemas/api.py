@@ -21,6 +21,7 @@ class Citation(BaseModel):
     title: str | None = None
     page_start: int | None = None
     page_end: int | None = None
+    snippet: str | None = None
 
 
 class SessionSummary(BaseModel):
@@ -73,8 +74,9 @@ class UserSummary(BaseModel):
     id: str
     username: str
     display_name: str
-    role: Literal["admin", "staff"]
+    role: Literal["admin", "staff", "member"]
     is_active: bool
+    labels: list[str] = []
     created_at: str
 
 
@@ -95,7 +97,19 @@ class StaffStatusRequest(BaseModel):
 
 
 class DocumentUpdateRequest(BaseModel):
-    filename: str = Field(min_length=1, max_length=255)
+    filename: str | None = Field(default=None, min_length=1, max_length=255)
+    access_labels: list[str] | None = None
+
+
+class MemberCreateRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=64, pattern=r"^[a-zA-Z0-9._-]+$")
+    display_name: str = Field(min_length=1, max_length=100)
+    password: str = Field(min_length=6, max_length=128)
+    labels: list[str] = []
+
+
+class LabelsUpdateRequest(BaseModel):
+    labels: list[str] = []
 
 
 class ActivityLog(BaseModel):

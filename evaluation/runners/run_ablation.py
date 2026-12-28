@@ -15,6 +15,7 @@ from dotenv import load_dotenv
 from langchain_community.embeddings import HuggingFaceEmbeddings
 from langchain_core.rate_limiters import InMemoryRateLimiter
 from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_openai import ChatOpenAI
 from qdrant_client import QdrantClient
 from ragas.embeddings import LangchainEmbeddingsWrapper
 from ragas.llms import LangchainLLMWrapper
@@ -96,21 +97,38 @@ def representative_limit(
 
 
 def create_judge_objects() -> tuple[Any, Any]:
-    api_key = os.getenv("GEMINI_API_KEY")
-    if not api_key:
-        raise ValueError("GEMINI_API_KEY is required unless --skip-ragas is used")
-    llm = ChatGoogleGenerativeAI(
-        model=os.getenv("GEMINI_JUDGE_MODEL", "gemini-3.1-flash-lite"),
-        google_api_key=api_key,
-        temperature=0,
-        max_retries=int(os.getenv("GEMINI_JUDGE_MAX_RETRIES", "1")),
-        timeout=float(os.getenv("GEMINI_JUDGE_TIMEOUT_SECONDS", "45")),
-        rate_limiter=InMemoryRateLimiter(
-            requests_per_second=float(os.getenv("GEMINI_JUDGE_RPS", "0.2")),
-            check_every_n_seconds=0.1,
-            max_bucket_size=1,
-        ),
-    )
+    provider = os.getenv("RAGAS_JUDGE_PROVIDER", "gemini").strip().lower()
+    if provider == "ollama":
+        base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
+        model_name = os.getenv("RAGAS_JUDGE_MODEL", "llama3.1:8b")
+        print(f"Using Ollama Ragas judge: {model_name} at {base_url}/v1", flush=True)
+        llm = ChatOpenAI(
+            model=model_name,
+            base_url=f"{base_url}/v1",
+            api_key="ollama",
+            temperature=0,
+            max_retries=int(os.getenv("OLLAMA_JUDGE_MAX_RETRIES", "1")),
+            timeout=float(os.getenv("OLLAMA_JUDGE_TIMEOUT_SECONDS", "180")),
+            model_kwargs={"response_format": {"type": "json_object"}},
+        )
+    else:
+        api_key = os.getenv("GEMINI_API_KEY")
+        if not api_key:
+            raise ValueError("GEMINI_API_KEY is required unless --skip-ragas is used")
+        model_name = os.getenv("GEMINI_JUDGE_MODEL", "gemini-3.1-flash-lite")
+        print(f"Using Gemini Ragas judge: {model_name}", flush=True)
+        llm = ChatGoogleGenerativeAI(
+            model=model_name,
+            google_api_key=api_key,
+            temperature=0,
+            max_retries=int(os.getenv("GEMINI_JUDGE_MAX_RETRIES", "1")),
+            timeout=float(os.getenv("GEMINI_JUDGE_TIMEOUT_SECONDS", "45")),
+            rate_limiter=InMemoryRateLimiter(
+                requests_per_second=float(os.getenv("GEMINI_JUDGE_RPS", "0.2")),
+                check_every_n_seconds=0.1,
+                max_bucket_size=1,
+            ),
+        )
     embeddings = HuggingFaceEmbeddings(
         model_name="BAAI/bge-m3",
         model_kwargs={"local_files_only": True, "device": "cpu"},

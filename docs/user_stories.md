@@ -1,7 +1,7 @@
-# User Stories & Use Cases - VH-RAG
+# User Stories & Use Cases - Ứng dụng Chatbot hỏi đáp tài liệu sử dụng công nghệ RAG
 
 Tài liệu này mô tả nhu cầu người dùng và các ca sử dụng chính của kiến trúc
-**VH-RAG (Vietnamese Hierarchical & Hybrid Retrieval-Augmented Generation)**.
+**Xây dựng ứng dụng Chatbot hỏi đáp tài liệu sử dụng công nghệ RAG**.
 
 ## PHẦN 1: USER STORIES (CÂU CHUYỆN NGƯỜI DÙNG)
 
@@ -114,7 +114,7 @@ Tài liệu này mô tả nhu cầu người dùng và các ca sử dụng chín
 | **Người dùng tra cứu (End User)** | Sinh viên hoặc công dân chọn kho tài liệu, đặt câu hỏi, xem câu trả lời và kiểm chứng nguồn. |
 | **Quản trị viên (Admin)**         | Quản lý tài liệu, theo dõi ingestion/indexing và giám sát chất lượng kho tri thức.           |
 
-Các dịch vụ LLM, embedding, Re-ranking và Vector DB là các thành phần phụ trợ nội bộ của VH-RAG, không phải actor trực tiếp trong phạm vi nghiệp vụ của người dùng.
+Các dịch vụ LLM, embedding, Re-ranking và Vector DB là các thành phần phụ trợ nội bộ của hệ thống Chatbot RAG, không phải actor trực tiếp trong phạm vi nghiệp vụ của người dùng.
 
 ### 2.2. Use Case Diagram
 
@@ -157,7 +157,7 @@ flowchart TD
 | **Mã UC**          | UC01                                                                                                                   |
 | **Tên ca sử dụng** | Chọn lĩnh vực/kho tài liệu                                                                                             |
 | **Tác nhân chính** | Người dùng tra cứu                                                                                                     |
-| **Tiền điều kiện** | VH-RAG đã mở; kho Pháp luật và Giáo dục đã được cấu hình.                                                              |
+| **Tiền điều kiện** | Ứng dụng Chatbot RAG đã mở; kho Pháp luật và Giáo dục đã được cấu hình.                                                              |
 | **Hậu điều kiện**  | Lĩnh vực được lưu vào session và dùng làm bộ lọc truy hồi.                                                             |
 | **Luồng chính**    | 1. Mở phiên mới.<br>2. Hiển thị các lĩnh vực.<br>3. Người dùng chọn lĩnh vực.<br>4. Hệ thống kiểm tra và lưu lựa chọn. |
 | **Luồng rẽ nhánh** | Người dùng đổi lĩnh vực: áp dụng bộ lọc mới cho câu hỏi kế tiếp.                                                       |

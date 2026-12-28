@@ -15,9 +15,12 @@ EXP_LIMIT = 60.0
 class RerankerService:
     """Score query/chunk pairs with a Cross-Encoder, offline-first with online fallback."""
 
-    def __init__(self, model_name: str = "BAAI/bge-reranker-large") -> None:
+    def __init__(
+        self, model_name: str = "BAAI/bge-reranker-large", device: str | None = None
+    ) -> None:
         self.requested_model_name = model_name
         self.model_name = model_name
+        self.device = device or os.getenv("RERANKER_DEVICE", "cpu")
         self._model: CrossEncoder | None = None
 
     @property
@@ -41,7 +44,9 @@ class RerankerService:
         # 1. Thử nạp từ cache cục bộ trước (offline-first)
         for candidate in candidates:
             try:
-                self._model = CrossEncoder(candidate, local_files_only=True)
+                self._model = CrossEncoder(
+                    candidate, device=self.device, local_files_only=True
+                )
                 self.model_name = candidate
                 return self._model
             except Exception as exc:
@@ -51,7 +56,9 @@ class RerankerService:
         for candidate in candidates:
             try:
                 print(f"Đang tải mô hình Re-ranker '{candidate}' từ Hugging Face...")
-                self._model = CrossEncoder(candidate, local_files_only=False)
+                self._model = CrossEncoder(
+                    candidate, device=self.device, local_files_only=False
+                )
                 self.model_name = candidate
                 return self._model
             except Exception as exc:

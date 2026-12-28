@@ -7,6 +7,7 @@ export interface Citation {
   title: string | null
   page_start: number | null
   page_end: number | null
+  snippet?: string | null
 }
 
 export interface ChatMessage {
@@ -34,6 +35,10 @@ export interface DocumentSummary {
   total_pages: number
   created_at: string
   status: 'processing' | 'ready' | 'error'
+  access_labels: string[]
+  is_deleted?: boolean
+  deleted_at?: string | null
+  deleted_by?: string | null
 }
 
 export interface Health {
@@ -42,7 +47,7 @@ export interface Health {
   database: boolean
 }
 
-export type UserRole = 'admin' | 'staff'
+export type UserRole = 'admin' | 'staff' | 'member'
 
 export interface UserSummary {
   id: string
@@ -50,6 +55,7 @@ export interface UserSummary {
   display_name: string
   role: UserRole
   is_active: boolean
+  labels: string[]
   created_at: string
 }
 
