@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
@@ -9,6 +10,28 @@ from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_DB_PATH = PROJECT_ROOT / "backend" / "data" / "vh_rag.db"
+
+
+def normalize_labels(
+    labels: list[str] | tuple[str, ...] | None, *, is_document: bool = False
+) -> list[str]:
+    """Normalize labels cleanly; for documents, 'All' overrides all other labels."""
+    cleaned: list[str] = []
+    seen_lower: set[str] = set()
+    for raw in labels or []:
+        value = " ".join(str(raw).strip().split())
+        if not value:
+            continue
+        low = value.lower()
+        if is_document and low == "all":
+            return ["All"]
+        if low in seen_lower:
+            continue
+        seen_lower.add(low)
+        cleaned.append("All" if low == "all" else value)
+    if is_document and not cleaned:
+        return ["All"]
+    return cleaned
 
 
 class SQLiteManager:
@@ -76,8 +99,9 @@ class SQLiteManager:
                     username TEXT NOT NULL UNIQUE,
                     display_name TEXT NOT NULL,
                     password_hash TEXT NOT NULL,
-                    role TEXT NOT NULL CHECK(role IN ('admin', 'staff')),
+                    role TEXT NOT NULL CHECK(role IN ('admin', 'staff', 'member')),
                     is_active INTEGER NOT NULL DEFAULT 1,
+                    labels_json TEXT NOT NULL DEFAULT '[]',
                     created_at TIMESTAMP NOT NULL
                 );
 
@@ -109,6 +133,59 @@ class SQLiteManager:
                 )
             if "file_path" not in document_columns:
                 connection.execute("ALTER TABLE documents ADD COLUMN file_path TEXT")
+            if "access_labels_json" not in document_columns:
+                connection.execute(
+                    """ALTER TABLE documents ADD COLUMN access_labels_json TEXT NOT NULL DEFAULT '["All"]'"""
+                )
+            if "is_deleted" not in document_columns:
+                connection.execute(
+                    "ALTER TABLE documents ADD COLUMN is_deleted INTEGER NOT NULL DEFAULT 0"
+                )
+            if "deleted_at" not in document_columns:
+                connection.execute("ALTER TABLE documents ADD COLUMN deleted_at TIMESTAMP")
+            if "deleted_by" not in document_columns:
+                connection.execute("ALTER TABLE documents ADD COLUMN deleted_by TEXT")
+
+            session_columns = {
+                row[1] for row in connection.execute("PRAGMA table_info(chat_sessions)")
+            }
+            if "owner_id" not in session_columns:
+                connection.execute("ALTER TABLE chat_sessions ADD COLUMN owner_id TEXT")
+
+            # Migrate legacy users table CHECK constraint to include 'member' and labels_json
+            users_sql_row = connection.execute(
+                "SELECT sql FROM sqlite_master WHERE type='table' AND name='users'"
+            ).fetchone()
+            users_sql = str(users_sql_row[0]) if users_sql_row and users_sql_row[0] else ""
+            if "'member'" not in users_sql:
+                connection.execute("PRAGMA foreign_keys = OFF")
+                try:
+                    connection.executescript("""
+                        CREATE TABLE users_new (
+                            id TEXT PRIMARY KEY,
+                            username TEXT NOT NULL UNIQUE,
+                            display_name TEXT NOT NULL,
+                            password_hash TEXT NOT NULL,
+                            role TEXT NOT NULL CHECK(role IN ('admin', 'staff', 'member')),
+                            is_active INTEGER NOT NULL DEFAULT 1,
+                            labels_json TEXT NOT NULL DEFAULT '[]',
+                            created_at TIMESTAMP NOT NULL
+                        );
+                        INSERT INTO users_new (id, username, display_name, password_hash, role, is_active, labels_json, created_at)
+                        SELECT id, username, display_name, password_hash, role, is_active, '[]', created_at FROM users;
+                        DROP TABLE users;
+                        ALTER TABLE users_new RENAME TO users;
+                    """)
+                finally:
+                    connection.execute("PRAGMA foreign_keys = ON")
+            else:
+                user_columns = {
+                    row[1] for row in connection.execute("PRAGMA table_info(users)")
+                }
+                if "labels_json" not in user_columns:
+                    connection.execute(
+                        "ALTER TABLE users ADD COLUMN labels_json TEXT NOT NULL DEFAULT '[]'"
+                    )
 
     def upsert_document(
         self,
@@ -117,20 +194,43 @@ class SQLiteManager:
         domain: str,
         total_pages: int,
         created_at: str | None = None,
+        access_labels: list[str] | None = None,
     ) -> None:
         timestamp = created_at or datetime.now(timezone.utc).isoformat()
         with self._connect() as connection:
-            connection.execute(
-                """
-                INSERT INTO documents (id, filename, domain, total_pages, created_at)
-                VALUES (?, ?, ?, ?, ?)
-                ON CONFLICT(id) DO UPDATE SET
-                    filename = excluded.filename,
-                    domain = excluded.domain,
-                    total_pages = excluded.total_pages
-                """,
-                (document_id, filename, domain, total_pages, timestamp),
-            )
+            if access_labels is not None:
+                normalized = normalize_labels(access_labels, is_document=True)
+                connection.execute(
+                    """
+                    INSERT INTO documents (id, filename, domain, total_pages, created_at, access_labels_json)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(id) DO UPDATE SET
+                        filename = excluded.filename,
+                        domain = excluded.domain,
+                        total_pages = excluded.total_pages,
+                        access_labels_json = excluded.access_labels_json
+                    """,
+                    (
+                        document_id,
+                        filename,
+                        domain,
+                        total_pages,
+                        timestamp,
+                        json.dumps(normalized, ensure_ascii=False),
+                    ),
+                )
+            else:
+                connection.execute(
+                    """
+                    INSERT INTO documents (id, filename, domain, total_pages, created_at)
+                    VALUES (?, ?, ?, ?, ?)
+                    ON CONFLICT(id) DO UPDATE SET
+                        filename = excluded.filename,
+                        domain = excluded.domain,
+                        total_pages = excluded.total_pages
+                    """,
+                    (document_id, filename, domain, total_pages, timestamp),
+                )
 
     def upsert_nodes(self, nodes: list[dict[str, Any]]) -> None:
         if not nodes:
@@ -172,23 +272,134 @@ class SQLiteManager:
             ).fetchone()
         return dict(row) if row else None
 
+    @staticmethod
+    def _serialize_document(row: sqlite3.Row | None) -> dict[str, Any] | None:
+        if not row:
+            return None
+        item = dict(row)
+        raw_labels = item.pop("access_labels_json", '["All"]')
+        try:
+            parsed = json.loads(raw_labels) if isinstance(raw_labels, str) else list(raw_labels)
+        except Exception:
+            parsed = ["All"]
+        item["access_labels"] = normalize_labels(parsed, is_document=True)
+        item["is_deleted"] = bool(item.get("is_deleted", 0))
+        return item
+
+    @staticmethod
+    def _serialize_user(row: sqlite3.Row | None) -> dict[str, Any] | None:
+        if not row:
+            return None
+        item = dict(row)
+        raw_labels = item.pop("labels_json", "[]")
+        try:
+            parsed = json.loads(raw_labels) if isinstance(raw_labels, str) else list(raw_labels)
+        except Exception:
+            parsed = []
+        item["labels"] = normalize_labels(parsed, is_document=False)
+        item["is_active"] = bool(item.get("is_active", 1))
+        return item
+
     def get_document_by_id(self, document_id: str) -> dict[str, Any] | None:
         with self._connect() as connection:
             row = connection.execute(
                 "SELECT * FROM documents WHERE id = ?",
                 (document_id,),
             ).fetchone()
-        return dict(row) if row else None
+        return self._serialize_document(row)
 
-    def list_documents(self, domain: str | None = None) -> list[dict[str, Any]]:
-        query = "SELECT * FROM documents"
-        params: tuple[str, ...] = ()
+    def list_documents(
+        self,
+        domain: str | None = None,
+        *,
+        include_deleted: bool = False,
+        only_deleted: bool = False,
+    ) -> list[dict[str, Any]]:
+        clauses: list[str] = []
+        params: list[Any] = []
         if domain:
-            query += " WHERE domain = ?"
-            params = (domain,)
+            clauses.append("domain = ?")
+            params.append(domain)
+        if only_deleted:
+            clauses.append("is_deleted = 1")
+        elif not include_deleted:
+            clauses.append("is_deleted = 0")
+        query = "SELECT * FROM documents"
+        if clauses:
+            query += " WHERE " + " AND ".join(clauses)
         query += " ORDER BY created_at DESC"
         with self._connect() as connection:
-            return [dict(row) for row in connection.execute(query, params).fetchall()]
+            rows = connection.execute(query, tuple(params)).fetchall()
+        return [self._serialize_document(row) for row in rows if row]  # type: ignore[misc]
+
+    @staticmethod
+    def can_access_document(
+        document: dict[str, Any], user: dict[str, Any] | None = None
+    ) -> bool:
+        if document.get("is_deleted"):
+            return False
+        role = str(user.get("role")) if user else "guest"
+        if role in {"admin", "staff"}:
+            return True
+        doc_labels = {
+            label.lower() for label in normalize_labels(document.get("access_labels"), is_document=True)
+        }
+        if "all" in doc_labels:
+            return True
+        if role != "member" or not user:
+            return False
+        user_labels = {
+            label.lower() for label in normalize_labels(user.get("labels"), is_document=False)
+        }
+        return bool(doc_labels & user_labels)
+
+    def get_accessible_document_ids(
+        self, domain: str | None = None, user: dict[str, Any] | None = None
+    ) -> set[str]:
+        docs = self.list_documents(domain=domain, include_deleted=False)
+        return {
+            str(doc["id"]) for doc in docs if self.can_access_document(doc, user)
+        }
+
+    def soft_delete_document(self, document_id: str, deleted_by: str) -> dict[str, Any] | None:
+        timestamp = datetime.now(timezone.utc).isoformat()
+        with self._connect() as connection:
+            connection.execute(
+                "UPDATE documents SET is_deleted = 1, deleted_at = ?, deleted_by = ? WHERE id = ?",
+                (timestamp, deleted_by, document_id),
+            )
+            row = connection.execute(
+                "SELECT * FROM documents WHERE id = ?", (document_id,)
+            ).fetchone()
+        return self._serialize_document(row)
+
+    def restore_document(self, document_id: str) -> dict[str, Any] | None:
+        with self._connect() as connection:
+            connection.execute(
+                "UPDATE documents SET is_deleted = 0, deleted_at = NULL, deleted_by = NULL WHERE id = ?",
+                (document_id,),
+            )
+            row = connection.execute(
+                "SELECT * FROM documents WHERE id = ?", (document_id,)
+            ).fetchone()
+        return self._serialize_document(row)
+
+    def list_all_labels(self) -> list[str]:
+        labels: set[str] = set()
+        for doc in self.list_documents(include_deleted=False):
+            for label in doc.get("access_labels", []):
+                if label.lower() != "all":
+                    labels.add(label)
+        with self._connect() as connection:
+            rows = connection.execute("SELECT labels_json FROM users").fetchall()
+        for row in rows:
+            try:
+                for label in json.loads(row[0] or "[]"):
+                    if str(label).strip() and str(label).strip().lower() != "all":
+                        labels.add(str(label).strip())
+            except Exception:
+                continue
+        return ["All", *sorted(labels, key=str.lower)]
 
     def update_document_status(
         self, document_id: str, status: str, *, file_path: str | None = None
@@ -207,6 +418,13 @@ class SQLiteManager:
             ).fetchall()
         return [dict(row) for row in rows]
 
+    def delete_document_nodes(self, document_id: str) -> None:
+        """Delete only parsed parent nodes for a document, preserving metadata & ACL labels."""
+        with self._connect() as connection:
+            connection.execute(
+                "DELETE FROM document_nodes WHERE document_id = ?", (document_id,)
+            )
+
     def delete_document(self, document_id: str) -> None:
         with self._connect() as connection:
             connection.execute("DELETE FROM documents WHERE id = ?", (document_id,))
@@ -221,28 +439,49 @@ class SQLiteManager:
             return int(connection.execute(query, params).fetchone()[0])
 
     def upsert_session(
-        self, session_id: str, domain: str, title: str
+        self,
+        session_id: str,
+        domain: str,
+        title: str,
+        *,
+        owner_id: str | None = None,
     ) -> dict[str, Any]:
         timestamp = datetime.now(timezone.utc).isoformat()
         with self._connect() as connection:
             connection.execute(
                 """
-                INSERT INTO chat_sessions (id, domain, title, created_at, updated_at)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO chat_sessions (id, domain, title, owner_id, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?)
                 ON CONFLICT(id) DO UPDATE SET updated_at = excluded.updated_at
                 """,
-                (session_id, domain, title, timestamp, timestamp),
+                (session_id, domain, title, owner_id, timestamp, timestamp),
             )
             row = connection.execute(
                 "SELECT * FROM chat_sessions WHERE id = ?", (session_id,)
             ).fetchone()
         return dict(row)
 
-    def list_sessions(self, limit: int = 30) -> list[dict[str, Any]]:
+    def get_session_by_id(self, session_id: str) -> dict[str, Any] | None:
         with self._connect() as connection:
-            rows = connection.execute(
-                "SELECT * FROM chat_sessions ORDER BY updated_at DESC LIMIT ?", (limit,)
-            ).fetchall()
+            row = connection.execute(
+                "SELECT * FROM chat_sessions WHERE id = ?", (session_id,)
+            ).fetchone()
+        return dict(row) if row else None
+
+    def list_sessions(
+        self, limit: int = 30, *, owner_id: str | None = None
+    ) -> list[dict[str, Any]]:
+        with self._connect() as connection:
+            if owner_id is None:
+                rows = connection.execute(
+                    "SELECT * FROM chat_sessions WHERE owner_id IS NULL ORDER BY updated_at DESC LIMIT ?",
+                    (limit,),
+                ).fetchall()
+            else:
+                rows = connection.execute(
+                    "SELECT * FROM chat_sessions WHERE owner_id = ? ORDER BY updated_at DESC LIMIT ?",
+                    (owner_id, limit),
+                ).fetchall()
         return [dict(row) for row in rows]
 
     def add_message(
@@ -304,6 +543,7 @@ class SQLiteManager:
         document_id: str,
         *,
         filename: str | None = None,
+        access_labels: list[str] | None = None,
     ) -> dict[str, Any] | None:
         with self._connect() as connection:
             if filename is not None:
@@ -311,10 +551,16 @@ class SQLiteManager:
                     "UPDATE documents SET filename = ? WHERE id = ?",
                     (filename, document_id),
                 )
+            if access_labels is not None:
+                normalized = normalize_labels(access_labels, is_document=True)
+                connection.execute(
+                    "UPDATE documents SET access_labels_json = ? WHERE id = ?",
+                    (json.dumps(normalized, ensure_ascii=False), document_id),
+                )
             row = connection.execute(
                 "SELECT * FROM documents WHERE id = ?", (document_id,)
             ).fetchone()
-        return dict(row) if row else None
+        return self._serialize_document(row)
 
     # --- Users & RBAC ---
 
@@ -325,21 +571,31 @@ class SQLiteManager:
         display_name: str,
         password_hash: str,
         role: str = "staff",
+        labels: list[str] | None = None,
     ) -> dict[str, Any]:
         timestamp = datetime.now(timezone.utc).isoformat()
+        normalized = normalize_labels(labels, is_document=False)
         with self._connect() as connection:
             connection.execute(
                 """
-                INSERT INTO users (id, username, display_name, password_hash, role, is_active, created_at)
-                VALUES (?, ?, ?, ?, ?, 1, ?)
+                INSERT INTO users (id, username, display_name, password_hash, role, is_active, labels_json, created_at)
+                VALUES (?, ?, ?, ?, ?, 1, ?, ?)
                 """,
-                (user_id, username.strip().lower(), display_name.strip(), password_hash, role, timestamp),
+                (
+                    user_id,
+                    username.strip().lower(),
+                    display_name.strip(),
+                    password_hash,
+                    role,
+                    json.dumps(normalized, ensure_ascii=False),
+                    timestamp,
+                ),
             )
             row = connection.execute(
-                "SELECT id, username, display_name, role, is_active, created_at FROM users WHERE id = ?",
+                "SELECT id, username, display_name, role, is_active, labels_json, created_at FROM users WHERE id = ?",
                 (user_id,),
             ).fetchone()
-        return {**dict(row), "is_active": bool(row["is_active"])}
+        return self._serialize_user(row)  # type: ignore[return-value]
 
     def get_user_by_username(self, username: str) -> dict[str, Any] | None:
         with self._connect() as connection:
@@ -347,19 +603,15 @@ class SQLiteManager:
                 "SELECT * FROM users WHERE username = ?",
                 (username.strip().lower(),),
             ).fetchone()
-        if not row:
-            return None
-        return {**dict(row), "is_active": bool(row["is_active"])}
+        return self._serialize_user(row)
 
     def get_user_by_id(self, user_id: str) -> dict[str, Any] | None:
         with self._connect() as connection:
             row = connection.execute(
-                "SELECT id, username, display_name, role, is_active, created_at FROM users WHERE id = ?",
+                "SELECT id, username, display_name, role, is_active, labels_json, created_at FROM users WHERE id = ?",
                 (user_id,),
             ).fetchone()
-        if not row:
-            return None
-        return {**dict(row), "is_active": bool(row["is_active"])}
+        return self._serialize_user(row)
 
     def has_admin(self) -> bool:
         with self._connect() as connection:
@@ -368,39 +620,66 @@ class SQLiteManager:
             ).fetchone()[0]
         return int(count) > 0
 
-    def list_staff(self) -> list[dict[str, Any]]:
+    def list_users_by_role(self, role: str) -> list[dict[str, Any]]:
         with self._connect() as connection:
             rows = connection.execute(
                 """
-                SELECT id, username, display_name, role, is_active, created_at
+                SELECT id, username, display_name, role, is_active, labels_json, created_at
                 FROM users
-                WHERE role = 'staff'
+                WHERE role = ?
                 ORDER BY created_at DESC
-                """
+                """,
+                (role,),
             ).fetchall()
-        return [{**dict(row), "is_active": bool(row["is_active"])} for row in rows]
+        return [self._serialize_user(row) for row in rows if row]  # type: ignore[misc]
 
-    def update_user_status(self, user_id: str, is_active: bool) -> dict[str, Any] | None:
+    def list_staff(self) -> list[dict[str, Any]]:
+        return self.list_users_by_role("staff")
+
+    def list_members(self) -> list[dict[str, Any]]:
+        return self.list_users_by_role("member")
+
+    def update_user_labels(self, user_id: str, labels: list[str]) -> dict[str, Any] | None:
+        normalized = normalize_labels(labels, is_document=False)
         with self._connect() as connection:
             connection.execute(
-                "UPDATE users SET is_active = ? WHERE id = ? AND role = 'staff'",
-                (int(is_active), user_id),
+                "UPDATE users SET labels_json = ? WHERE id = ? AND role = 'member'",
+                (json.dumps(normalized, ensure_ascii=False), user_id),
             )
             row = connection.execute(
-                "SELECT id, username, display_name, role, is_active, created_at FROM users WHERE id = ?",
+                "SELECT id, username, display_name, role, is_active, labels_json, created_at FROM users WHERE id = ?",
                 (user_id,),
             ).fetchone()
-        if not row:
-            return None
-        return {**dict(row), "is_active": bool(row["is_active"])}
+        return self._serialize_user(row)
 
-    def delete_staff(self, user_id: str) -> bool:
+    def update_user_status(
+        self, user_id: str, is_active: bool, *, allowed_roles: tuple[str, ...] = ("staff",)
+    ) -> dict[str, Any] | None:
+        placeholders = ",".join("?" for _ in allowed_roles)
+        with self._connect() as connection:
+            connection.execute(
+                f"UPDATE users SET is_active = ? WHERE id = ? AND role IN ({placeholders})",
+                (int(is_active), user_id, *allowed_roles),
+            )
+            row = connection.execute(
+                "SELECT id, username, display_name, role, is_active, labels_json, created_at FROM users WHERE id = ?",
+                (user_id,),
+            ).fetchone()
+        return self._serialize_user(row)
+
+    def delete_user_by_role(
+        self, user_id: str, *, allowed_roles: tuple[str, ...] = ("staff",)
+    ) -> bool:
+        placeholders = ",".join("?" for _ in allowed_roles)
         with self._connect() as connection:
             cursor = connection.execute(
-                "DELETE FROM users WHERE id = ? AND role = 'staff'",
-                (user_id,),
+                f"DELETE FROM users WHERE id = ? AND role IN ({placeholders})",
+                (user_id, *allowed_roles),
             )
         return cursor.rowcount > 0
+
+    def delete_staff(self, user_id: str) -> bool:
+        return self.delete_user_by_role(user_id, allowed_roles=("staff",))
 
     # --- Activity Logs ---
 

@@ -326,6 +326,8 @@ input:focus-visible {
 
 .workspace {
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -421,13 +423,15 @@ h1 {
 
 .content-grid {
   min-height: 0;
+  overflow: hidden;
   flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
 }
 
 .content-grid.with-source {
-  grid-template-columns: minmax(440px, 1.15fr) minmax(360px, .85fr);
+  grid-template-columns: minmax(400px, .95fr) minmax(460px, 1.05fr);
 }
 
 .chat-panel {
@@ -745,6 +749,8 @@ h1 {
 
 .source-panel {
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   border-left: 1px solid var(--line);
@@ -1402,4 +1408,163 @@ h1 {
   .manage-staff-grid {
     grid-template-columns: 1fr;
   }
+}
+
+
+/* --- Labels, Trash, Member & PDF Highlight styles --- */
+.role-badge.member { background: #fef3c7; color: #92400e; }
+.action-badge.restore { background: #dcfce7; color: #166534; }
+.action-badge.permanent_delete { background: #991b1b; color: #fff; }
+.action-badge.create_member, .action-badge.update_member, .action-badge.toggle_member, .action-badge.delete_member {
+  background: #fef3c7; color: #92400e;
+}
+.upload-panel {
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.upload-labels-box { display: flex; flex-direction: column; gap: 6px; }
+.upload-labels-box small { color: #475569; font-size: 0.8rem; }
+.label-picker { display: flex; flex-direction: column; gap: 8px; }
+.label-chip-row, .badge-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.label-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #334155;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.label-chip.is-selected {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+.label-chip.is-all.is-selected {
+  background: #0f766e;
+  border-color: #0f766e;
+}
+.label-custom-row { display: flex; gap: 6px; }
+.label-custom-row input {
+  flex: 1;
+  min-width: 140px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 0.82rem;
+}
+.access-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #e0f2fe;
+  color: #0369a1;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+.access-badge.is-all {
+  background: #ccfbf1;
+  color: #0f766e;
+}
+.is-trash-active {
+  background: #fef2f2 !important;
+  color: #b91c1c !important;
+  border-color: #fecaca !important;
+}
+.source-mode-toggle {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.source-mode-toggle button {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #334155;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.source-mode-toggle button.active {
+  background: #0f172a;
+  color: #fff;
+  border-color: #0f172a;
+}
+.highlight-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: #e2e8f0;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.highlight-page-img {
+  display: block;
+  max-width: none;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.16);
+  background: #fff;
+}
+.zoom-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.zoom-controls button {
+  padding: 4px 9px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #334155;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.zoom-controls button:hover {
+  background: #f1f5f9;
+}
+.zoom-controls span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  min-width: 40px;
+  text-align: center;
+}
+
+.inline-cite {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 2px;
+  padding: 0 5px;
+  border-radius: 6px;
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 0.78em;
+  font-weight: 700;
+  line-height: 1.45;
+  vertical-align: baseline;
+  cursor: pointer;
+}
+.inline-cite:hover {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
 }

@@ -12,10 +12,16 @@ from qdrant_client import QdrantClient
 from app.db.sqlite_manager import SQLiteManager
 from app.retrieval.embeddings import EmbeddingService
 from app.retrieval.hybrid import HybridRetriever
+from app.retrieval.query_utils import (
+    detect_response_mode,
+    expand_domain_terms,
+    normalize_query,
+    split_subqueries,
+)
 from app.retrieval.reranker import RerankerService
 from app.retrieval.sparse import BM25Index
 
-from .generator import RAGGenerator, REFUSAL_ANSWER
+from .generator import PERMISSION_DENIED_ANSWER, RAGGenerator, REFUSAL_ANSWER
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 BACKEND_ROOT = PROJECT_ROOT / "backend"
@@ -82,7 +88,12 @@ class RAGPipeline:
         ]
 
     def _hybrid_candidates(
-        self, query: str, domain: str, top_k: int
+        self,
+        query: str,
+        domain: str,
+        top_k: int,
+        *,
+        allowed_doc_ids: set[str] | None = None,
     ) -> list[dict[str, Any]]:
         retriever = HybridRetriever(
             client=self.client,
@@ -90,7 +101,37 @@ class RAGPipeline:
             bm25_index=self._bm25_index(domain),
             collection_name=self._collection(domain, hierarchical=True),
         )
-        return retriever.retrieve(query, top_k=top_k, top_candidates=top_k)
+        return retriever.retrieve(
+            query,
+            top_k=top_k,
+            top_candidates=top_k,
+            allowed_doc_ids=allowed_doc_ids,
+        )
+
+    def _retrieve_single(
+        self,
+        query: str,
+        domain: str,
+        *,
+        sparse: bool,
+        hierarchical: bool,
+        rerank: bool,
+        final_top_k: int,
+        top_candidates: int,
+        allowed_doc_ids: set[str] | None = None,
+    ) -> list[dict[str, Any]]:
+        expanded = expand_domain_terms(query)
+        if sparse:
+            candidates = self._hybrid_candidates(
+                expanded,
+                domain,
+                top_candidates if rerank else final_top_k,
+                allowed_doc_ids=allowed_doc_ids,
+            )
+            if rerank:
+                return self._reranker().rerank(expanded, candidates, top_k=final_top_k)
+            return candidates
+        return self._dense(expanded, domain, final_top_k)
 
     def retrieve(
         self,
@@ -102,17 +143,56 @@ class RAGPipeline:
         rerank: bool,
         final_top_k: int = 5,
         top_candidates: int = 20,
+        allowed_doc_ids: set[str] | None = None,
     ) -> list[dict[str, Any]]:
         if sparse and not hierarchical:
             raise ValueError("BM25 hybrid configuration requires hierarchical chunks")
-        if sparse:
-            candidates = self._hybrid_candidates(
-                query, domain, top_candidates if rerank else final_top_k
+
+        subqueries = split_subqueries(query, max_subqueries=3)
+        if len(subqueries) <= 1:
+            return self._retrieve_single(
+                query,
+                domain,
+                sparse=sparse,
+                hierarchical=hierarchical,
+                rerank=rerank,
+                final_top_k=final_top_k,
+                top_candidates=top_candidates,
+                allowed_doc_ids=allowed_doc_ids,
             )
-            if rerank:
-                return self._reranker().rerank(query, candidates, top_k=final_top_k)
-            return candidates
-        return self._dense(query, domain, final_top_k)
+
+        # Multi-intent query: retrieve per sub-query and round-robin merge by parent_id
+        # so every question intent keeps dedicated slots in the final contexts.
+        per_intent_k = max(2, min(final_top_k, 3))
+        per_intent_lists = [
+            self._retrieve_single(
+                sub_q,
+                domain,
+                sparse=sparse,
+                hierarchical=hierarchical,
+                rerank=rerank,
+                final_top_k=per_intent_k,
+                top_candidates=top_candidates,
+                allowed_doc_ids=allowed_doc_ids,
+            )
+            for sub_q in subqueries
+        ]
+        target_total = max(final_top_k, min(6, len(subqueries) * 2))
+        merged: list[dict[str, Any]] = []
+        seen_keys: set[str] = set()
+        for rank_idx in range(per_intent_k):
+            for group in per_intent_lists:
+                if rank_idx >= len(group):
+                    continue
+                item = group[rank_idx]
+                key = str(item.get("parent_id") or item.get("chunk_id") or id(item))
+                if key in seen_keys:
+                    continue
+                seen_keys.add(key)
+                merged.append(item)
+                if len(merged) >= target_total:
+                    return merged
+        return merged
 
     def _document_nodes(self, document_id: str) -> list[dict[str, Any]]:
         if document_id not in self._nodes:
@@ -189,25 +269,85 @@ class RAGPipeline:
         query: str,
         domain: str,
         configuration: dict[str, Any],
+        *,
+        allowed_doc_ids: set[str] | None = None,
+        active_doc_ids: set[str] | None = None,
     ) -> dict[str, Any]:
         sparse = bool(configuration.get("sparse"))
         hierarchical = bool(configuration.get("hierarchical"))
         rerank = bool(configuration.get("rerank"))
         final_top_k = int(configuration.get("final_top_k", 5))
+        if detect_response_mode(query) == "summary":
+            final_top_k = max(final_top_k, min(5, final_top_k + 2))
         candidate_k = int(configuration.get("dense_top_candidates", 20))
-        retrieved = self.retrieve(
+        hide_existence = (
+            os.getenv("HIDE_RESTRICTED_EXISTENCE", "false").strip().lower() == "true"
+        )
+        # Pre-filter out soft-deleted docs; if hiding restricted existence, also pre-filter unauthorized docs
+        prefilter_ids = (
+            allowed_doc_ids
+            if (hide_existence and allowed_doc_ids is not None)
+            else active_doc_ids
+        )
+        raw_retrieved = self.retrieve(
             query,
             domain,
             sparse=sparse,
             hierarchical=hierarchical,
             rerank=rerank,
-            final_top_k=final_top_k,
+            final_top_k=max(final_top_k, 10) if allowed_doc_ids is not None else final_top_k,
             top_candidates=candidate_k,
+            allowed_doc_ids=prefilter_ids,
         )
+        # Always exclude soft-deleted documents as safety belt
+        if active_doc_ids is not None:
+            raw_retrieved = [
+                item for item in raw_retrieved if str(item.get("document_id", "")) in active_doc_ids
+            ]
+
+        refusal_threshold = float(os.getenv("RERANK_REFUSAL_THRESHOLD", "0.505"))
+        if allowed_doc_ids is not None:
+            allowed_retrieved = [
+                item for item in raw_retrieved if str(item.get("document_id", "")) in allowed_doc_ids
+            ]
+            restricted_retrieved = [
+                item for item in raw_retrieved if str(item.get("document_id", "")) not in allowed_doc_ids
+            ]
+            if restricted_retrieved and not hide_existence:
+                top_restricted = float(
+                    restricted_retrieved[0].get("rerank_score", restricted_retrieved[0].get("rrf_score", 0.0))
+                )
+                top_allowed = (
+                    float(
+                        allowed_retrieved[0].get("rerank_score", allowed_retrieved[0].get("rrf_score", 0.0))
+                    )
+                    if allowed_retrieved
+                    else 0.0
+                )
+                if (not rerank and not allowed_retrieved) or (
+                    rerank
+                    and top_restricted >= refusal_threshold
+                    and (top_allowed < refusal_threshold or top_restricted > top_allowed + 0.03)
+                ):
+                    return {
+                        "answer": PERMISSION_DENIED_ANSWER,
+                        "citations": [],
+                        "refused": True,
+                        "access_denied": True,
+                        "retrieved": [],
+                        "retrieved_ids": [],
+                        "retrieved_contexts": [],
+                        "contexts": [],
+                    }
+            max_out = max(final_top_k, len(raw_retrieved)) if len(split_subqueries(query, max_subqueries=3)) > 1 else final_top_k
+            retrieved = allowed_retrieved[:max_out]
+        else:
+            max_out = max(final_top_k, len(raw_retrieved)) if len(split_subqueries(query, max_subqueries=3)) > 1 else final_top_k
+            retrieved = raw_retrieved[:max_out]
+
         contexts, node_ids = self.materialize_contexts(
             retrieved, hierarchical=hierarchical
         )
-        refusal_threshold = float(os.getenv("RERANK_REFUSAL_THRESHOLD", "0.505"))
         low_rerank_confidence = not retrieved or (
             float(retrieved[0].get("rerank_score", 0.0)) < refusal_threshold
         )
@@ -216,6 +356,7 @@ class RAGPipeline:
                 "answer": REFUSAL_ANSWER,
                 "citations": [],
                 "refused": True,
+                "access_denied": False,
                 "retrieved": retrieved,
                 "retrieved_ids": node_ids,
                 "retrieved_contexts": [
@@ -231,6 +372,7 @@ class RAGPipeline:
         )
         return {
             **generated,
+            "access_denied": False,
             "retrieved": retrieved,
             "retrieved_ids": node_ids,
             "retrieved_contexts": [

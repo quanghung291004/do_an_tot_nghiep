@@ -128,6 +128,21 @@ def make_auth_dependencies(get_db):
             raise HTTPException(401, "Tài khoản không tồn tại hoặc đã bị khóa")
         return user
 
+    def get_optional_user(
+        authorization: str | None = Header(default=None),
+    ) -> dict[str, Any] | None:
+        if not authorization or not authorization.lower().startswith("bearer "):
+            return None
+        token = authorization[7:].strip()
+        try:
+            payload = decode_access_token(token)
+        except ValueError:
+            return None
+        user = get_db().get_user_by_id(str(payload["sub"]))
+        if not user or not user.get("is_active"):
+            return None
+        return user
+
     def require_admin(
         user: dict[str, Any] = Depends(get_current_user),
     ) -> dict[str, Any]:
@@ -135,4 +150,11 @@ def make_auth_dependencies(get_db):
             raise HTTPException(403, "Chức năng này chỉ dành cho tài khoản Admin")
         return user
 
-    return get_current_user, require_admin
+    def require_staff_or_admin(
+        user: dict[str, Any] = Depends(get_current_user),
+    ) -> dict[str, Any]:
+        if user.get("role") not in {"admin", "staff"}:
+            raise HTTPException(403, "Chức năng này chỉ dành cho Staff hoặc Admin")
+        return user
+
+    return get_current_user, get_optional_user, require_admin, require_staff_or_admin

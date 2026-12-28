@@ -55,8 +55,16 @@ class BM25Index:
         )
         return index
 
-    def search(self, query: str, top_k: int = 10) -> list[dict[str, Any]]:
+    def search(
+        self,
+        query: str,
+        top_k: int = 10,
+        *,
+        allowed_doc_ids: set[str] | None = None,
+    ) -> list[dict[str, Any]]:
         if self._bm25 is None:
+            return []
+        if allowed_doc_ids is not None and not allowed_doc_ids:
             return []
         query_tokens = tokenize_vietnamese(query)
         if not query_tokens:
@@ -66,11 +74,14 @@ class BM25Index:
             range(len(scores)), key=lambda index: scores[index], reverse=True
         )
         results: list[dict[str, Any]] = []
-        for rank, index in enumerate(ranked_indexes, start=1):
+        for index in ranked_indexes:
             score = float(scores[index])
             if score <= 0 or len(results) >= top_k:
                 break
-            result = dict(self.chunks[index])
-            result.update({"sparse_rank": rank, "sparse_score": score})
+            chunk = self.chunks[index]
+            if allowed_doc_ids is not None and str(chunk.get("document_id", "")) not in allowed_doc_ids:
+                continue
+            result = dict(chunk)
+            result.update({"sparse_rank": len(results) + 1, "sparse_score": score})
             results.append(result)
         return results

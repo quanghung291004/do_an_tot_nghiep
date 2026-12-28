@@ -35,7 +35,18 @@ class RAGService:
                     )
         return self._pipeline
 
-    def ask(self, query: str, domain: str) -> dict[str, Any]:
+    def ask(
+        self, query: str, domain: str, *, user: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        active_docs = self.db.list_documents(domain=domain, include_deleted=False)
+        active_doc_ids = {str(doc["id"]) for doc in active_docs}
+        allowed_doc_ids = {
+            str(doc["id"])
+            for doc in active_docs
+            if self.db.can_access_document(doc, user)
+        }
+        final_top_k = int(os.getenv("RAG_FINAL_TOP_K", "3"))
+        top_candidates = int(os.getenv("RAG_TOP_CANDIDATES", "12"))
         return self.pipeline().run(
             query,
             domain,
@@ -43,9 +54,11 @@ class RAGService:
                 "sparse": True,
                 "hierarchical": True,
                 "rerank": True,
-                "final_top_k": 5,
-                "dense_top_candidates": 20,
+                "final_top_k": final_top_k,
+                "dense_top_candidates": top_candidates,
             },
+            allowed_doc_ids=allowed_doc_ids,
+            active_doc_ids=active_doc_ids,
         )
 
     def invalidate_bm25(self, domain: str | None = None) -> None:

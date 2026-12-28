@@ -32,13 +32,13 @@
 
 ### 1.1. Tên hệ thống
 
-**VH-RAG (Vietnamese Hierarchical & Hybrid Retrieval-Augmented Generation)** là hệ thống chatbot hỏi đáp tài liệu đa miền, tập trung ban đầu vào hai miền **Pháp luật** và **Giáo dục**.
+**Ứng dụng Chatbot hỏi đáp tài liệu sử dụng công nghệ RAG** là hệ thống chatbot hỏi đáp tài liệu đa miền tiếng Việt, tập trung ban đầu vào hai miền **Pháp luật** và **Giáo dục**.
 
 ### 1.2. Mục tiêu
 
-VH-RAG cho phép người dùng tìm kiếm và hỏi đáp trên kho tài liệu tiếng Việt. Hệ thống kết hợp truy hồi từ khóa BM25, truy hồi vector Dense, lọc kết quả bằng mô hình Re-ranking và sinh câu trả lời có trích dẫn đến tài liệu, số trang hoặc điều khoản tương ứng.
+Hệ thống cho phép người dùng tìm kiếm và hỏi đáp trên kho tài liệu tiếng Việt. Hệ thống kết hợp truy hồi từ khóa BM25, truy hồi vector Dense, lọc kết quả bằng mô hình Re-ranking và sinh câu trả lời có trích dẫn đến tài liệu, số trang hoặc điều khoản tương ứng.
 
-Mục tiêu học thuật của đề tài là đánh giá có kiểm soát sự khác biệt giữa Naive RAG và kiến trúc VH-RAG thông qua các chỉ số truy hồi, sinh văn bản và LLM-as-a-Judge.
+Mục tiêu học thuật của đề tài là đánh giá có kiểm soát sự khác biệt giữa Naive RAG, Hybrid RAG và **kiến trúc đề xuất** thông qua các chỉ số truy hồi, sinh văn bản và LLM-as-a-Judge.
 
 ### 1.3. Phạm vi
 
@@ -119,7 +119,7 @@ Mục tiêu học thuật của đề tài là đánh giá có kiểm soát sự
 ### NFR-02. Độ chính xác và khả năng đo lường
 
 - Mọi kết luận hiệu năng phải dựa trên bộ benchmark cố định, có câu hỏi, đáp án chuẩn và context chuẩn.
-- Thực nghiệm phải tách rõ các cấu hình: Naive RAG, Hybrid Search và kiến trúc đề xuất VH-RAG.
+- Thực nghiệm phải tách rõ các cấu hình: Naive RAG, Hybrid Search và kiến trúc đề xuất (Hierarchical + Hybrid + Re-ranking).
 - Kết quả cần lưu cấu hình mô hình, phiên bản dữ liệu và seed khi phù hợp để có thể tái lập.
 
 ### NFR-03. Bảo mật và riêng tư dữ liệu

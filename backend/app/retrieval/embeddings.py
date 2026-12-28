@@ -17,9 +17,11 @@ class EmbeddingService:
         self,
         model_name: str = "BAAI/bge-m3",
         local_files_only: bool | None = None,
+        device: str | None = None,
     ) -> None:
         self.model_name = model_name
         self.local_files_only = local_files_only
+        self.device = device or os.getenv("EMBEDDING_DEVICE", "cpu")
         self._model: SentenceTransformer | None = None
 
     @property
@@ -31,6 +33,7 @@ class EmbeddingService:
                 try:
                     self._model = SentenceTransformer(
                         self.model_name,
+                        device=self.device,
                         local_files_only=True,
                         token=token,
                     )

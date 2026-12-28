@@ -559,3 +559,19 @@ AI-Document-Chatbot/
 - Cấu hình domain, collection, alpha, top-k, threshold và model phải nằm ngoài mã nghiệp vụ.
 - Log không được chứa secret; nội dung nhạy cảm phải được tối thiểu hóa.
 - Khi thay đổi parser, chunker hoặc model embedding, phải tăng version và chạy lại benchmark để bảo đảm khả năng tái lập.
+
+## 7. Trạng thái đồng bộ triển khai thực tế
+
+Bảng dưới đây ghi nhận các thành phần đã triển khai thực tế để đảm bảo báo cáo luận văn khớp hoàn toàn với mã nguồn hiện hành:
+
+| Thành phần | Thiết kế ban đầu | Triển khai thực tế hiện tại |
+| --- | --- | --- |
+| **Tên đề tài** | Tài liệu cũ có sử dụng tên viết tắt phụ | Thống nhất: **Xây dựng ứng dụng Chatbot hỏi đáp tài liệu sử dụng công nghệ RAG** |
+| **Frontend** | Next.js / React | **React + Vite + TypeScript**, chia đôi màn hình Chat + PDF Highlight / PDF Viewer inline, có nút dừng trả lời (`AbortController`) |
+| **Tổ chức Backend** | Tách nhiều file `api/chat.py`, `api/documents.py` | Gom gọn trong `backend/app/main.py` kèm `services/` (`rag_service.py`, `document_service.py`) và `core/auth.py` |
+| **Hybrid Fusion** | Công thức trọng số $\alpha$ | **Reciprocal Rank Fusion (RRF, $k=60$)** + pre-filter `document_id` trực tiếp trên Qdrant & BM25 |
+| **Re-ranking & Threshold** | `bge-reranker-large` + Dynamic Cut-off | `BAAI/bge-reranker-large` chạy CPU (`Top-12 → Top-3` ở runtime, `RERANK_REFUSAL_THRESHOLD=0.505`) |
+| **LLM Generation** | Cloud LLM | Mặc định **Ollama nội bộ (`qwen2.5:7b-instruct`, lưu `D:\ollama\models`)**, Docker kết nối qua `http://host.docker.internal:11434`; hỗ trợ dự phòng Gemini |
+| **Trích dẫn & PDF Highlight** | Jump trang + bounding box | Prompt **gom nhóm dẫn chứng theo Điều/Mục**, thẻ inline `[1]`, `[2]` bấm được + render PNG tô vàng đúng đoạn trích bằng **PyMuPDF** |
+| **Phân quyền & Quản trị** | 2 vai trò (*End User*, *Admin*) | **4 vai trò** (`guest`, `member`, `staff`, `admin`) + **ABAC đa nhãn** (nhãn `All` tự bỏ chọn nhãn khác) + **Soft-Delete/Thùng rác** + **HttpOnly Cookie** + phân chủ sở hữu phiên chat (`owner_id`) + `activity_logs` |
+| **Nginx & Upload** | Proxy API cơ bản | `client_max_body_size 55m;`, backend giới hạn 50 MB, khóa đồng bộ `threading.Lock` khi rebuild BM25 |
